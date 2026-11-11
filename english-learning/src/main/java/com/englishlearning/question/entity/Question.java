@@ -18,8 +18,10 @@ public class Question {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String questionContent;
 
-    // Một Question có nhiều QuestionOption
-    @OneToMany(mappedBy = "question")
+    // Một Question có nhiều QuestionOption, để xóa 1 cái Test thì xóa hết data liên quan
+    @OneToMany(mappedBy = "question",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     private List<QuestionOption> options = new ArrayList<>();
 
     // lưu ID của option đúng

@@ -1,5 +1,9 @@
 package com.englishlearning.account.dto.response;
 
+import com.englishlearning.common.enums.AccountStatus;
+import com.englishlearning.common.enums.Role;
+import com.englishlearning.common.enums.SubscriptionPlan;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -7,9 +11,9 @@ public class AccountResponse {
     private UUID id;
     private String name;
     private String email;
-    private String role;
-    private String subscriptionPlan;
-    private String accountStatus;
+    private Role role;
+    private SubscriptionPlan subscriptionPlan;
+    private AccountStatus accountStatus;
     private LocalDateTime createdAt;
     private LocalDateTime subscriptionExpiresAt;
 
@@ -37,27 +41,27 @@ public class AccountResponse {
         this.email = email;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 
-    public String getSubscriptionPlan() {
+    public SubscriptionPlan getSubscriptionPlan() {
         return subscriptionPlan;
     }
 
-    public void setSubscriptionPlan(String subscriptionPlan) {
+    public void setSubscriptionPlan(SubscriptionPlan subscriptionPlan) {
         this.subscriptionPlan = subscriptionPlan;
     }
 
-    public String getAccountStatus() {
+    public AccountStatus getAccountStatus() {
         return accountStatus;
     }
 
-    public void setAccountStatus(String accountStatus) {
+    public void setAccountStatus(AccountStatus accountStatus) {
         this.accountStatus = accountStatus;
     }
 

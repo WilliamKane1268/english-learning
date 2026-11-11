@@ -6,7 +6,7 @@ import com.englishlearning.common.enums.TestLevel;
 
 import java.util.UUID;
 
-public class TestSumamryResponse {
+public class TestSummaryResponse {
 // TestResponse dùng để xem chi tiết một đề thi;
 // TestSummaryResponse dùng để hiển thị nhiều đề thi trong danh sách.
     private UUID id;

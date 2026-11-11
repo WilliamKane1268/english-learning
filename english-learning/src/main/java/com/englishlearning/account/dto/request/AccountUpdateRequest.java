@@ -9,10 +9,6 @@ public class AccountUpdateRequest {
     @Size(max = 20, message = "Name must not exceed 20 characters")
     private String name;
 
-    @NotBlank(message = "Eamil can not be blank")
-    @Email(message = "Invalid email format")
-    private String email;
-
     public String getName() {
         return name;
     }
@@ -21,11 +17,4 @@ public class AccountUpdateRequest {
         this.name = name;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
 }

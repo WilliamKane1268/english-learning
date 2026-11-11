@@ -1,0 +1,85 @@
+package com.englishlearning.account.service;
+
+import com.englishlearning.account.dto.request.AccountUpdateRequest;
+import com.englishlearning.account.entity.Account;
+import com.englishlearning.account.mapper.AccountMapper;
+import com.englishlearning.account.repository.AccountRepository;
+import com.englishlearning.common.enums.AccountStatus;
+import com.englishlearning.common.enums.Role;
+import com.englishlearning.common.enums.SubscriptionPlan;
+import com.englishlearning.common.exception.BadRequestException;
+import com.englishlearning.common.exception.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@Transactional
+// Quản lý transaction cho các thao tác database
+@EnableMethodSecurity
+// Quản lý quyền truy cập các method
+public class AccountServiceImpl implements AccountService{
+
+    private AccountRepository accountRepository;
+    private AccountMapper accountMapper;
+
+    public AccountServiceImpl(AccountRepository accountRepository, AccountMapper accountMapper){
+        this.accountRepository = accountRepository;
+        this.accountMapper = accountMapper;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    //Đánh dấu phương thức chỉ đọc dữ liệu
+    public Account getAccountById(UUID id){
+        return  accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account getAccountByEmail(String email){
+        return accountRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this email is not existed: " + email));
+    }
+
+    @Override
+    public void updateAccount(UUID uuid, AccountUpdateRequest request){
+        Account account = getAccountById(uuid);
+        accountMapper.updateEntity(account, request);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Account> getAllAccounts(Pageable pageable){
+        return accountRepository.findAll(pageable);
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    public void banAccount(UUID id){
+        Account account = getAccountById(id);
+        if (account.getRole() == Role.ADMIN){
+            throw new BadRequestException("Cannot ban admin account");
+        } else account.setStatus(AccountStatus.BANNED);
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    public void unbanAccount(UUID id){
+        Account account = getAccountById(id);
+        account.setStatus(AccountStatus.ACTIVE);
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    public void changeSubscriptionPlan(UUID uuid, SubscriptionPlan plan){
+        Account account = getAccountById(uuid);
+        account.setSubscriptionPlan(plan);
+    }
+}

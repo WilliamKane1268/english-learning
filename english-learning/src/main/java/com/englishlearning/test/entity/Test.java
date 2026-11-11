@@ -32,7 +32,10 @@ public class Test {
     @Enumerated(EnumType.STRING)
     private AccessLevel accessLevel;
 
-    @OneToMany(mappedBy = "test")
+    // Xóa một test thì xóa hết các dữ liệu liên quan
+    @OneToMany(mappedBy = "test",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     private List<TestContent> testContents = new ArrayList<>();
 
     private Integer durationMinutes;

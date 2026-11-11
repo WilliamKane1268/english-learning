@@ -3,12 +3,17 @@ package com.englishlearning.test.dto.request;
 import com.englishlearning.common.enums.AccessLevel;
 import com.englishlearning.common.enums.SkillType;
 import com.englishlearning.common.enums.TestLevel;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class TestUpdateRequest {
+    @NotBlank
     private String title;
     private String description;
     private SkillType skillType;
     private AccessLevel accessLevel;
+    @Positive
     private Integer durationMinutes;
     private TestLevel testLevel;
 

@@ -40,7 +40,9 @@ public class TestResult {
 
     private LocalDateTime completedAt;
 
-    @OneToMany(mappedBy = "testResult")
+    @OneToMany(mappedBy = "testResult",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     private List<UserAnswer> userAnswers = new ArrayList<>();
 
     public UUID getId() {

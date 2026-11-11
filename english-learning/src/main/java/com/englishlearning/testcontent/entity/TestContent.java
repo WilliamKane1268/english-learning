@@ -34,7 +34,10 @@ public class TestContent {
     // Xác định khóa ngoại trong DB
     private Test test;
 
-    @OneToMany(mappedBy = "testContent")
+    // Xóa Test thì xóa hết các thành phần liên quan
+    @OneToMany(mappedBy = "testContent",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     List<Question> questions = new ArrayList<>();
 
     public UUID getUuid() {
