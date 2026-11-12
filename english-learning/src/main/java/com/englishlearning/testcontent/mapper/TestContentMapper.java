@@ -33,7 +33,7 @@ public class TestContentMapper {
         return testContentResponse;
     }
 
-    public void updateEntity(TestContent testContent, TestContentUpdateRequest testContentUpdateRequest){
+    public TestContent updateEntity(TestContent testContent, TestContentUpdateRequest testContentUpdateRequest){
 
         testContent.setTitle(testContentUpdateRequest.getTitle());
         testContent.setOrderIndex(testContentUpdateRequest.getOrderIndex());
@@ -41,5 +41,6 @@ public class TestContentMapper {
         testContent.setMediaUrl(testContentUpdateRequest.getMediaUrl());
         testContent.setPassageContent(testContentUpdateRequest.getPassageContent());
 
+        return  testContent;
     }
 }

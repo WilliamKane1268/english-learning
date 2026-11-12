@@ -40,10 +40,11 @@ public class QuestionMapper {
         return response;
     }
 
-    public void updateEntity(Question question, QuestionUpdateRequest request){
+    public Question updateEntity(Question question, QuestionUpdateRequest request){
         question.setCorrectAnswer(request.getCorrectAnswer());
         question.setOrderIndex(request.getOrderIndex());
         question.setQuestionContent(request.getQuestionContent());
+        return question;
     }
 
 }
