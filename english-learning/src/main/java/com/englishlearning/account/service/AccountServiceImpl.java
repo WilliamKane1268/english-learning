@@ -1,6 +1,8 @@
 package com.englishlearning.account.service;
 
+import com.englishlearning.account.dto.request.AccountSubscriptionPlanUpdateRequest;
 import com.englishlearning.account.dto.request.AccountUpdateRequest;
+import com.englishlearning.account.dto.response.AccountResponse;
 import com.englishlearning.account.entity.Account;
 import com.englishlearning.account.mapper.AccountMapper;
 import com.englishlearning.account.repository.AccountRepository;
@@ -36,34 +38,38 @@ public class AccountServiceImpl implements AccountService{
     @Override
     @Transactional(readOnly = true)
     //Đánh dấu phương thức chỉ đọc dữ liệu
-    public Account getAccountById(UUID id){
-        return  accountRepository.findById(id)
+    public AccountResponse getAccountById(UUID id){
+        Account account =   accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
+        return accountMapper.toResponse(account);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Account getAccountByEmail(String email){
-        return accountRepository.findByEmail(email)
+    public AccountResponse getAccountByEmail(String email){
+        Account account = accountRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Account with this email is not existed: " + email));
+        return accountMapper.toResponse(account);
     }
 
     @Override
-    public void updateAccount(UUID uuid, AccountUpdateRequest request){
-        Account account = getAccountById(uuid);
-        accountMapper.updateEntity(account, request);
+    public AccountResponse updateAccount(UUID uuid, AccountUpdateRequest request){
+        Account account = accountRepository.findById(uuid)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + uuid));
+        return accountMapper.toResponse(accountMapper.updateEntity(account, request));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<Account> getAllAccounts(Pageable pageable){
-        return accountRepository.findAll(pageable);
+    public Page<AccountResponse> getAllAccounts(Pageable pageable){
+        return accountRepository.findAll(pageable).map(accountMapper::toResponse);
     }
 
     @Override
     @PreAuthorize("hasRole('ADMIN')")
     public void banAccount(UUID id){
-        Account account = getAccountById(id);
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
         if (account.getRole() == Role.ADMIN){
             throw new BadRequestException("Cannot ban admin account");
         } else account.setStatus(AccountStatus.BANNED);
@@ -72,14 +78,17 @@ public class AccountServiceImpl implements AccountService{
     @Override
     @PreAuthorize("hasRole('ADMIN')")
     public void unbanAccount(UUID id){
-        Account account = getAccountById(id);
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
         account.setStatus(AccountStatus.ACTIVE);
     }
 
     @Override
     @PreAuthorize("hasRole('ADMIN')")
-    public void changeSubscriptionPlan(UUID uuid, SubscriptionPlan plan){
-        Account account = getAccountById(uuid);
-        account.setSubscriptionPlan(plan);
+    public void changeSubscriptionPlan(UUID uuid, AccountSubscriptionPlanUpdateRequest request){
+        Account account = accountRepository.findById(uuid)
+                .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + uuid));
+        account.setSubscriptionPlan(request.getSubscriptionPlan());
+        account.setSubscriptionExpiresAt(request.getSubscriptionExpiresAt());
     }
 }

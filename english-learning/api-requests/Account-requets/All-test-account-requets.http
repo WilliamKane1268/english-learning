@@ -1,0 +1,63 @@
+
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+@email = test@example.com
+
+### 1. Get account by ID
+GET {{baseUrl}}/api/v1/accounts/{{accountId}}
+Accept: application/json
+
+###
+
+### 2. Get account by email
+GET {{baseUrl}}/api/v1/accounts/email/{{email}}
+Accept: application/json
+
+###
+
+### 3. Update account by ID
+PUT {{baseUrl}}/api/v1/accounts/{{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "William"
+}
+
+###
+
+### 4. Get all accounts
+GET {{baseUrl}}/api/v1/accounts
+Accept: application/json
+
+###
+
+### 5. Get all accounts with pagination
+GET http://localhost:8080/api/v1/accounts?page=0&size=1&sort=uuid,asc
+Accept: application/json
+
+###
+
+### 6. Ban account
+PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/ban
+Accept: application/json
+
+###
+
+### 7. Unban account
+PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/unban
+Accept: application/json
+
+###
+
+### 8. Change subscription plan
+PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/subscription
+Content-Type: application/json
+Accept: application/json
+
+{
+  "subscriptionPlan": "FREE",
+  "subscriptionExpiresAt": "2027-11-13T23:59:59"
+}
+
+###

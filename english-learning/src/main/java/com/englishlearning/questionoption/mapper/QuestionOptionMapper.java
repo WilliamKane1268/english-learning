@@ -28,9 +28,9 @@ public class QuestionOptionMapper {
         return response;
     }
 
-    public void updateEntity(QuestionOption questionOption, QuestionOptionUpdateRequest request) {
+    public QuestionOption updateEntity(QuestionOption questionOption, QuestionOptionUpdateRequest request) {
         questionOption.setOptionContent(request.getOptionContent());
         questionOption.setOrderIndex(request.getOrderIndex());
-
+        return  questionOption;
     }
 }

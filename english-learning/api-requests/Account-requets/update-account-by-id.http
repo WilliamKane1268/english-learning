@@ -1,0 +1,11 @@
+### GET request to example server
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+
+### Update account
+PUT {{baseUrl}}/api/v1/accounts/{{accountId}}
+Content-Type: application/json
+
+{
+  "name": "John",
+}

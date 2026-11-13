@@ -1,0 +1,8 @@
+### Get account by id
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+
+### Get account by ID
+GET {{baseUrl}}/api/v1/accounts/{{accountId}}
+Accept: application/json
+###

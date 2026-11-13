@@ -10,10 +10,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name =  "accounts")
+@Table(name =  "account")
 public class Account {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "id")
     private UUID uuid;
 
     @Column(nullable = false)
