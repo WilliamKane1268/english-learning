@@ -1,0 +1,49 @@
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# Thay bằng UUID Test có thật trong database
+@testId = 00000000-0000-0000-0000-000000000101
+
+# Thay bằng UUID TestContent có thật trong database
+@contentId = 00000000-0000-0000-0000-000000000201
+
+
+### 1. POST - Add Content To Test
+POST {{baseUrl}}/tests/contents/{{testId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000203",
+  "title": "Reading Passage 2",
+  "orderIndex": 1,
+  "questionType": "MULTIPLE_CHOICE",
+  "mediaUrl": null,
+  "passageContent": "This is a long sample reading passage for demonstration.",
+  "testId": "00000000-0000-0000-0000-000000000101"
+}
+
+
+### 2. GET - Get Contents By Test ID
+GET {{baseUrl}}/tests/contents/{{testId}}
+Accept: application/json
+
+
+### 3. PUT - Update Test Content
+PUT {{baseUrl}}/contents/{{contentId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Reading ",
+  "orderIndex": 1,
+  "questionType": "MULTIPLE_CHOICE",
+  "mediaUrl": null,
+  "passageContent": "This is a short sample reading passage for testing."
+}
+
+
+### 4. DELETE - Delete Test Content
+DELETE {{baseUrl}}/contents/{{contentId}}
+Accept: application/json

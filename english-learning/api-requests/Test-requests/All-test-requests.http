@@ -1,0 +1,58 @@
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+@testId = 00000000-0000-0000-0000-000000000101
+
+### 1. GET - Get all tests
+GET {{baseUrl}}/tests?page=0&size=10
+Accept: application/json
+
+
+### 2. GET - Get test by ID
+GET {{baseUrl}}/tests/{{testId}}
+Accept: application/json
+
+
+### 3. GET - Filter tests
+GET {{baseUrl}}/tests/filter?skillType=LISTENING&testLevel=BEGINNER&accessLevel=FREE&page=0&size=10
+Accept: application/json
+
+
+### 4. GET - Search tests
+GET {{baseUrl}}/tests/search?keyword=ReadingS&page=0&size=10
+Accept: application/json
+
+
+### 5. POST - Create test
+POST {{baseUrl}}/admin/tests
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "IELTS Listening Practice Test",
+  "description": "Practice IELTS Listening skills",
+  "skillType": "LISTENING",
+  "accessLevel": "FREE",
+  "durationMinutes": 40,
+  "testLevel": "A1"
+}
+
+
+### 6. PUT - Update test
+PUT {{baseUrl}}/admin/tests/{{testId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Updated IELTS Listening Test",
+  "description": "Updated description",
+  "skillType": "LISTENING",
+  "accessLevel": "FREE",
+  "durationMinutes": 45,
+  "testLevel": "A1"
+}
+
+
+### 7. DELETE - Delete test
+DELETE {{baseUrl}}/admin/tests/{{testId}}
+Accept: application/json

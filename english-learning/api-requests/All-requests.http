@@ -1,0 +1,273 @@
+
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+@email = test@example.com
+
+### 1. Get account by ID
+GET {{baseUrl}}/api/v1/accounts/{{accountId}}
+Accept: application/json
+
+###
+
+### 2. Get account by email
+GET {{baseUrl}}/api/v1/accounts/email/{{email}}
+Accept: application/json
+
+###
+
+### 3. Update account by ID
+PUT {{baseUrl}}/api/v1/accounts/{{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "William"
+}
+
+###
+
+### 4. Get all accounts
+GET {{baseUrl}}/api/v1/accounts
+Accept: application/json
+
+###
+
+### 5. Get all accounts with pagination
+GET http://localhost:8080/api/v1/accounts?page=0&size=1&sort=uuid,asc
+Accept: application/json
+
+###
+
+### 6. Ban account
+PATCH {{baseUrl}}/api/v1/accounts/ban/{{accountId}}
+Accept: application/json
+
+###
+
+### 7. Unban account
+PATCH {{baseUrl}}/api/v1/accounts/unban/{{accountId}}
+Accept: application/json
+
+###
+
+### 8. Change subscription plan
+PATCH {{baseUrl}}/api/v1/accounts/subscription/{{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "subscriptionPlan": "VIP",
+  "subscriptionExpiresAt": "2027-11-13T23:59:59"
+}
+
+###
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# UUID của TestContent có thật trong database
+@contentId = 00000000-0000-0000-0000-000000000202
+
+# UUID của Question có thật trong database
+@questionId = 00000000-0000-0000-0000-000000000302
+
+
+### 1. POST - Create Question
+POST {{baseUrl}}/contents/questions/{{contentId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000303",
+  "questionContent": "The speaker works in a company.",
+  "correctAnswer": "False",
+  "orderIndex": 1,
+  "testContentId": "00000000-0000-0000-0000-000000000202"
+}
+
+
+### 2. PUT - Update Question
+PUT {{baseUrl}}/admin/questions/{{questionId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionContent": "The speaker works in a hospital.",
+  "correctAnswer": "NOT GIVEN",
+  "orderIndex": 1
+}
+
+
+### 3. DELETE - Delete Question
+DELETE {{baseUrl}}/admin/questions/{{questionId}}
+Accept: application/json
+
+
+### 4. GET - Get Questions By Content ID
+GET {{baseUrl}}/contents/questions/{{contentId}}
+Accept: application/json
+
+
+### 5. GET - Get Question By ID
+GET {{baseUrl}}/questions/{{questionId}}
+Accept: application/json
+
+
+### 6. PUT - Reorder Questions
+PUT {{baseUrl}}/contents/{{contentId}}/questions/reorder
+Content-Type: application/json
+Accept: application/json
+
+[
+  "00000000-0000-0000-0000-000000000002",
+  "00000000-0000-0000-0000-000000000003",
+  "00000000-0000-0000-0000-000000000004"
+]
+#####
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# UUID của Question có thật trong database
+@questionId = 00000000-0000-0000-0000-000000000301
+
+# UUID của QuestionOption có thật trong database
+@optionId = 00000000-0000-0000-0000-000000000401
+
+
+### 1. POST - Add Question Option
+POST {{baseUrl}}/admin/questions/{{questionId}}/options
+Content-Type: application/json
+Accept: application/json
+
+{
+  "optionContent": "The people surrouding the cattle.",
+  "orderIndex": 4
+}
+
+
+### 2. PUT - Update Question Option
+PUT {{baseUrl}}/admin/options/{{optionId}}
+Content-Type: application/json
+Accept: application/json
+
+
+{
+  "optionContent": "The people surrouding the bustop.",
+  "orderIndex": 4
+}
+
+
+### 3. DELETE - Delete Question Option
+DELETE {{baseUrl}}/admin/options/{{optionId}}
+Accept: application/json
+
+######
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+@testId = 00000000-0000-0000-0000-000000000101
+
+### 1. GET - Get all tests
+GET {{baseUrl}}/tests?page=0&size=10
+Accept: application/json
+
+
+### 2. GET - Get test by ID
+GET {{baseUrl}}/tests/{{testId}}
+Accept: application/json
+
+
+### 3. GET - Filter tests
+GET {{baseUrl}}/tests/filter?skillType=LISTENING&testLevel=BEGINNER&accessLevel=FREE&page=0&size=10
+Accept: application/json
+
+
+### 4. GET - Search tests
+GET {{baseUrl}}/tests/search?keyword=ReadingS&page=0&size=10
+Accept: application/json
+
+
+### 5. POST - Create test
+POST {{baseUrl}}/admin/tests
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "IELTS Listening Practice Test",
+  "description": "Practice IELTS Listening skills",
+  "skillType": "LISTENING",
+  "accessLevel": "FREE",
+  "durationMinutes": 40,
+  "testLevel": "A1"
+}
+
+
+### 6. PUT - Update test
+PUT {{baseUrl}}/admin/tests/{{testId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Updated IELTS Listening Test",
+  "description": "Updated description",
+  "skillType": "LISTENING",
+  "accessLevel": "FREE",
+  "durationMinutes": 45,
+  "testLevel": "A1"
+}
+
+
+### 7. DELETE - Delete test
+DELETE {{baseUrl}}/admin/tests/{{testId}}
+Accept: application/json
+
+###########
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# Thay bằng UUID Test có thật trong database
+@testId = 00000000-0000-0000-0000-000000000101
+
+# Thay bằng UUID TestContent có thật trong database
+@contentId = 00000000-0000-0000-0000-000000000201
+
+
+### 1. POST - Add Content To Test
+POST {{baseUrl}}/tests/contents/{{testId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000203",
+  "title": "Reading Passage 2",
+  "orderIndex": 1,
+  "questionType": "MULTIPLE_CHOICE",
+  "mediaUrl": null,
+  "passageContent": "This is a long sample reading passage for demonstration.",
+  "testId": "00000000-0000-0000-0000-000000000101"
+}
+
+
+### 2. GET - Get Contents By Test ID
+GET {{baseUrl}}/tests/contents/{{testId}}
+Accept: application/json
+
+
+### 3. PUT - Update Test Content
+PUT {{baseUrl}}/contents/{{contentId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Reading ",
+  "orderIndex": 1,
+  "questionType": "MULTIPLE_CHOICE",
+  "mediaUrl": null,
+  "passageContent": "This is a short sample reading passage for testing."
+}
+
+
+### 4. DELETE - Delete Test Content
+DELETE {{baseUrl}}/contents/{{contentId}}
+Accept: application/json

@@ -1,0 +1,62 @@
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# UUID của TestContent có thật trong database
+@contentId = 00000000-0000-0000-0000-000000000202
+
+# UUID của Question có thật trong database
+@questionId = 00000000-0000-0000-0000-000000000302
+
+
+### 1. POST - Create Question
+POST {{baseUrl}}/contents/questions/{{contentId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000303",
+  "questionContent": "The speaker works in a company.",
+  "correctAnswer": "False",
+  "orderIndex": 1,
+  "testContentId": "00000000-0000-0000-0000-000000000202"
+}
+
+
+### 2. PUT - Update Question
+PUT {{baseUrl}}/admin/questions/{{questionId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionContent": "The speaker works in a hospital.",
+  "correctAnswer": "NOT GIVEN",
+  "orderIndex": 1
+}
+
+
+### 3. DELETE - Delete Question
+DELETE {{baseUrl}}/admin/questions/{{questionId}}
+Accept: application/json
+
+
+### 4. GET - Get Questions By Content ID
+GET {{baseUrl}}/contents/questions/{{contentId}}
+Accept: application/json
+
+
+### 5. GET - Get Question By ID
+GET {{baseUrl}}/questions/{{questionId}}
+Accept: application/json
+
+
+### 6. PUT - Reorder Questions
+PUT {{baseUrl}}/contents/{{contentId}}/questions/reorder
+Content-Type: application/json
+Accept: application/json
+
+[
+  "00000000-0000-0000-0000-000000000002",
+  "00000000-0000-0000-0000-000000000003",
+  "00000000-0000-0000-0000-000000000004"
+]

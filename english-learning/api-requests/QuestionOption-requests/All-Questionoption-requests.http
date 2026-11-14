@@ -1,0 +1,36 @@
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+
+# UUID của Question có thật trong database
+@questionId = 00000000-0000-0000-0000-000000000301
+
+# UUID của QuestionOption có thật trong database
+@optionId = 00000000-0000-0000-0000-000000000401
+
+
+### 1. POST - Add Question Option
+POST {{baseUrl}}/admin/questions/{{questionId}}/options
+Content-Type: application/json
+Accept: application/json
+
+{
+  "optionContent": "The people surrouding the cattle.",
+  "orderIndex": 4
+}
+
+
+### 2. PUT - Update Question Option
+PUT {{baseUrl}}/admin/options/{{optionId}}
+Content-Type: application/json
+Accept: application/json
+
+
+{
+  "optionContent": "The people surrouding the bustop.",
+  "orderIndex": 4
+}
+
+
+### 3. DELETE - Delete Question Option
+DELETE {{baseUrl}}/admin/options/{{optionId}}
+Accept: application/json
