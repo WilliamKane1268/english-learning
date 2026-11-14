@@ -1,358 +1,205 @@
+-- =====================================================
+-- ENGLISH LEARNING APPLICATION - H2 SEED DATA
+-- Insert order follows foreign-key dependencies.
+-- Enum strings must exactly match the Java enum constants.
+-- =====================================================
 
--- =====================================================
--- ENGLISH LEARNING - H2 SEED DATA
--- =====================================================
-
--- =====================================================
 -- 1. ACCOUNT
--- =====================================================
-
 INSERT INTO account (
-    id, name, email, google_id, role,
-    subscription_plan, created_at, updated_at,
-    subscription_expires_at, status
+    id, name, email, google_id, role, subscription_plan,
+    created_at, updated_at, subscription_expires_at, status
 ) VALUES
-      ('00000000-0000-0000-0000-000000000001', 'William', 'william@gmail.com', 'google_001', 'USER', 'FREE', TIMESTAMP '2026-01-10 08:30:00', TIMESTAMP '2026-01-10 08:30:00', NULL, 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000002', 'John Smith', 'john@gmail.com', 'google_002', 'USER', 'VIP', TIMESTAMP '2026-02-15 10:00:00', TIMESTAMP '2026-03-01 12:00:00', TIMESTAMP '2027-02-15 10:00:00', 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000003', 'Admin', 'admin@gmail.com', 'google_003', 'ADMIN', 'FREE', TIMESTAMP '2026-01-01 09:00:00', TIMESTAMP '2026-01-01 09:00:00', NULL, 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000004', 'Alice Johnson', 'alice@gmail.com', 'google_004', 'USER', 'FREE', TIMESTAMP '2026-04-05 14:20:00', TIMESTAMP '2026-04-05 14:20:00', NULL, 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000005', 'David Brown', 'david@gmail.com', 'google_005', 'USER', 'VIP', TIMESTAMP '2026-05-20 16:45:00', TIMESTAMP '2026-06-20 11:30:00', TIMESTAMP '2027-05-20 16:45:00', 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000006', 'Emma Wilson', 'emma@gmail.com', 'google_006', 'USER', 'FREE', TIMESTAMP '2026-06-10 07:15:00', TIMESTAMP '2026-06-10 07:15:00', NULL, 'BANNED'),
-      ('00000000-0000-0000-0000-000000000007', 'Michael Lee', 'michael@gmail.com', 'google_007', 'USER', 'FREE', TIMESTAMP '2026-07-12 13:00:00', TIMESTAMP '2026-07-12 13:00:00', NULL, 'ACTIVE'),
-      ('00000000-0000-0000-0000-000000000008', 'Sophia Taylor', 'sophia@gmail.com', 'google_008', 'USER', 'VIP', TIMESTAMP '2026-08-18 09:30:00', TIMESTAMP '2026-09-18 15:00:00', TIMESTAMP '2027-08-18 09:30:00', 'ACTIVE');
+    (
+        '00000000-0000-0000-0000-000000000001',
+        'Demo User',
+        'demo.user@example.com',
+        'google-demo-001',
+        'USER',
+        'FREE',
+        TIMESTAMP '2026-01-01 08:00:00',
+        TIMESTAMP '2026-01-01 08:00:00',
+        NULL,
+        'ACTIVE'
+    );
 
-
--- =====================================================
 -- 2. TEST
--- =====================================================
-
 INSERT INTO test (
-    id, title, description, skill_type,
-    access_level, duration_minutes, test_level,
-    created_at, updated_at
+    id, title, description, skill_type, access_level,
+    duration_minutes, test_level, created_at, updated_at
 ) VALUES
-      ('00000000-0000-0000-0000-000000000101', 'Reading Fundamentals', 'A basic reading comprehension test.', 'READING', 'FREE', 30, 'BEGINNER', TIMESTAMP '2026-01-01 08:00:00', TIMESTAMP '2026-01-01 08:00:00'),
-      ('00000000-0000-0000-0000-000000000102', 'Listening Practice', 'Practice understanding spoken English.', 'LISTENING', 'FREE', 25, 'BEGINNER', TIMESTAMP '2026-01-02 08:00:00', TIMESTAMP '2026-01-02 08:00:00'),
-      ('00000000-0000-0000-0000-000000000103', 'Academic Reading', 'Intermediate academic reading comprehension.', 'READING', 'VIP', 45, 'INTERMEDIATE', TIMESTAMP '2026-01-03 08:00:00', TIMESTAMP '2026-01-03 08:00:00'),
-      ('00000000-0000-0000-0000-000000000104', 'Advanced English Practice', 'Advanced English comprehension and vocabulary.', 'WRITING', 'VIP', 60, 'ADVANCED', TIMESTAMP '2026-01-04 08:00:00', TIMESTAMP '2026-01-04 08:00:00');
+      (
+          '00000000-0000-0000-0000-000000000101',
+          'Reading Fundamentals',
+          'A basic reading comprehension test.',
+          'READING', 'FREE', 30, 'BEGINNER',
+          TIMESTAMP '2026-01-01 08:00:00',
+          TIMESTAMP '2026-01-01 08:00:00'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000102',
+          'Listening Practice',
+          'Practice understanding spoken English.',
+          'LISTENING', 'FREE', 25, 'A2',
+          TIMESTAMP '2026-01-02 08:00:00',
+          TIMESTAMP '2026-01-02 08:00:00'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000103',
+          'Academic Reading',
+          'Intermediate academic reading comprehension.',
+          'READING', 'VIP', 45, 'INTERMEDIATE',
+          TIMESTAMP '2026-01-03 08:00:00',
+          TIMESTAMP '2026-01-03 08:00:00'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000104',
+          'Advanced English Practice',
+          'Advanced English comprehension and vocabulary.',
+          'WRITING', 'VIP', 60, 'ADVANCED',
+          TIMESTAMP '2026-01-04 08:00:00',
+          TIMESTAMP '2026-01-04 08:00:00'
+      );
 
-
--- =====================================================
 -- 3. TEST CONTENT
--- =====================================================
-
 INSERT INTO test_content (
-    id, title, order_index, question_type,
-    media_url, passage_content, test_id
+    id, title, order_index, question_type, media_url,
+    passage_content, test_id
 ) VALUES
-      ('00000000-0000-0000-0000-000000000201', 'Reading Passage 1', 1, 'MULTIPLE_CHOICE', NULL, 'Technology has transformed the way people communicate and access information. Digital platforms allow individuals to exchange ideas instantly.', '00000000-0000-0000-0000-000000000101'),
-      ('00000000-0000-0000-0000-000000000202', 'Reading Passage 2', 2, 'MULTIPLE_CHOICE', NULL, 'Education plays an important role in personal development. Students can improve their knowledge through reading, practice and collaboration.', '00000000-0000-0000-0000-000000000101'),
+      (
+          '00000000-0000-0000-0000-000000000201',
+          'Reading Passage 1',
+          1,
+          'MULTIPLE_CHOICE',
+          NULL,
+          'This is a short sample reading passage for demonstration.',
+          '00000000-0000-0000-0000-000000000101'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000202',
+          'Listening Section 1',
+          1,
+          'TRUE_FALSE_NOT_GIVEN',
+          'https://example.com/audio/listening-1.mp3',
+          NULL,
+          '00000000-0000-0000-0000-000000000102'
+      );
 
-      ('00000000-0000-0000-0000-000000000203', 'Listening Section 1', 1, 'MULTIPLE_CHOICE', 'https://example.com/audio/listening-01.mp3', 'A conversation between a student and a university receptionist.', '00000000-0000-0000-0000-000000000102'),
-      ('00000000-0000-0000-0000-000000000204', 'Listening Section 2', 2, 'MULTIPLE_CHOICE', 'https://example.com/audio/listening-02.mp3', 'A short announcement about a public event.', '00000000-0000-0000-0000-000000000102'),
-
-      ('00000000-0000-0000-0000-000000000205', 'Academic Passage 1', 1, 'MULTIPLE_CHOICE', NULL, 'Artificial intelligence has become an important field of research. Machine learning enables computer systems to identify patterns from data.', '00000000-0000-0000-0000-000000000103'),
-      ('00000000-0000-0000-0000-000000000206', 'Academic Passage 2', 2, 'MULTIPLE_CHOICE', NULL, 'Climate change affects ecosystems, agriculture and human communities. Researchers study long-term environmental trends to understand these effects.', '00000000-0000-0000-0000-000000000103'),
-
-      ('00000000-0000-0000-0000-000000000207', 'Writing Section 1', 1, 'MULTIPLE_CHOICE', NULL, 'Choose the most appropriate academic expressions for the given situations.', '00000000-0000-0000-0000-000000000104'),
-      ('00000000-0000-0000-0000-000000000208', 'Writing Section 2', 2, 'MULTIPLE_CHOICE', NULL, 'Identify appropriate sentence structures and vocabulary in academic writing.', '00000000-0000-0000-0000-000000000104');
-
-
--- =====================================================
 -- 4. QUESTION
--- =====================================================
-
 INSERT INTO question (
-    id, question_content, correct_answer,
-    order_index, test_content_id
+    id, question_content, correct_answer, order_index, test_content_id
 ) VALUES
--- Reading Passage 1
-('00000000-0000-0000-0000-000000000301', 'What has technology transformed?', 'B', 1, '00000000-0000-0000-0000-000000000201'),
-('00000000-0000-0000-0000-000000000302', 'What do digital platforms allow people to do?', 'A', 2, '00000000-0000-0000-0000-000000000201'),
-('00000000-0000-0000-0000-000000000303', 'Which word is closest in meaning to instantly?', 'C', 3, '00000000-0000-0000-0000-000000000201'),
+      (
+          '00000000-0000-0000-0000-000000000301',
+          'What is the main idea of the passage?',
+          'A',
+          1,
+          '00000000-0000-0000-0000-000000000201'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000302',
+          'The speaker works in a hospital.',
+          'TRUE',
+          1,
+          '00000000-0000-0000-0000-000000000202'
+      );
 
--- Reading Passage 2
-('00000000-0000-0000-0000-000000000304', 'What plays an important role in personal development?', 'A', 1, '00000000-0000-0000-0000-000000000202'),
-('00000000-0000-0000-0000-000000000305', 'How can students improve their knowledge?', 'B', 2, '00000000-0000-0000-0000-000000000202'),
-('00000000-0000-0000-0000-000000000306', 'Which activity is NOT mentioned in the passage?', 'C', 3, '00000000-0000-0000-0000-000000000202'),
-
--- Listening Section 1
-('00000000-0000-0000-0000-000000000307', 'Who is speaking to the receptionist?', 'A', 1, '00000000-0000-0000-0000-000000000203'),
-('00000000-0000-0000-0000-000000000308', 'Where does the conversation take place?', 'B', 2, '00000000-0000-0000-0000-000000000203'),
-('00000000-0000-0000-0000-000000000309', 'What information does the student need?', 'C', 3, '00000000-0000-0000-0000-000000000203'),
-
--- Listening Section 2
-('00000000-0000-0000-0000-000000000310', 'What is the announcement about?', 'A', 1, '00000000-0000-0000-0000-000000000204'),
-('00000000-0000-0000-0000-000000000311', 'When will the event take place?', 'B', 2, '00000000-0000-0000-0000-000000000204'),
-('00000000-0000-0000-0000-000000000312', 'Where can participants get more information?', 'C', 3, '00000000-0000-0000-0000-000000000204'),
-
--- Academic Passage 1
-('00000000-0000-0000-0000-000000000313', 'What is an important field of research mentioned in the passage?', 'A', 1, '00000000-0000-0000-0000-000000000205'),
-('00000000-0000-0000-0000-000000000314', 'What does machine learning enable computers to identify?', 'B', 2, '00000000-0000-0000-0000-000000000205'),
-('00000000-0000-0000-0000-000000000315', 'What is the main topic of the passage?', 'C', 3, '00000000-0000-0000-0000-000000000205'),
-
--- Academic Passage 2
-('00000000-0000-0000-0000-000000000316', 'What does climate change affect?', 'A', 1, '00000000-0000-0000-0000-000000000206'),
-('00000000-0000-0000-0000-000000000317', 'Why do researchers study environmental trends?', 'B', 2, '00000000-0000-0000-0000-000000000206'),
-('00000000-0000-0000-0000-000000000318', 'Which field is NOT mentioned?', 'C', 3, '00000000-0000-0000-0000-000000000206'),
-
--- Writing Section 1
-('00000000-0000-0000-0000-000000000319', 'Choose the most appropriate formal expression for starting an academic argument.', 'A', 1, '00000000-0000-0000-0000-000000000207'),
-('00000000-0000-0000-0000-000000000320', 'Which expression is suitable for presenting a contrast?', 'B', 2, '00000000-0000-0000-0000-000000000207'),
-('00000000-0000-0000-0000-000000000321', 'Which phrase introduces a conclusion?', 'C', 3, '00000000-0000-0000-0000-000000000207'),
-
--- Writing Section 2
-('00000000-0000-0000-0000-000000000322', 'Which sentence has the most appropriate academic tone?', 'A', 1, '00000000-0000-0000-0000-000000000208'),
-('00000000-0000-0000-0000-000000000323', 'Choose the correct transition word to show a result.', 'B', 2, '00000000-0000-0000-0000-000000000208'),
-('00000000-0000-0000-0000-000000000324', 'Which phrase is the most appropriate alternative to a very big problem?', 'C', 3, '00000000-0000-0000-0000-000000000208');
-
-
--- =====================================================
 -- 5. QUESTION OPTION
--- Each question has options A, B and C.
--- =====================================================
-
 INSERT INTO question_option (
     id, option_content, order_index, question_id
 ) VALUES
--- Q301
-('00000000-0000-0000-0000-000000000401', 'The way people travel', 1, '00000000-0000-0000-0000-000000000301'),
-('00000000-0000-0000-0000-000000000402', 'The way people communicate and access information', 2, '00000000-0000-0000-0000-000000000301'),
-('00000000-0000-0000-0000-000000000403', 'The way people exercise', 3, '00000000-0000-0000-0000-000000000301'),
+      (
+          '00000000-0000-0000-0000-000000000401',
+          'The importance of reading habits',
+          1,
+          '00000000-0000-0000-0000-000000000301'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000402',
+          'The history of transportation',
+          2,
+          '00000000-0000-0000-0000-000000000301'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000403',
+          'The development of modern technology',
+          3,
+          '00000000-0000-0000-0000-000000000301'
+      );
 
--- Q302
-('00000000-0000-0000-0000-000000000404', 'Exchange ideas instantly', 1, '00000000-0000-0000-0000-000000000302'),
-('00000000-0000-0000-0000-000000000405', 'Stop communication', 2, '00000000-0000-0000-0000-000000000302'),
-('00000000-0000-0000-0000-000000000406', 'Replace all education', 3, '00000000-0000-0000-0000-000000000302'),
-
--- Q303
-('00000000-0000-0000-0000-000000000407', 'Slowly', 1, '00000000-0000-0000-0000-000000000303'),
-('00000000-0000-0000-0000-000000000408', 'Rarely', 2, '00000000-0000-0000-0000-000000000303'),
-('00000000-0000-0000-0000-000000000409', 'Immediately', 3, '00000000-0000-0000-0000-000000000303'),
-
--- Q304
-('00000000-0000-0000-0000-000000000410', 'Education', 1, '00000000-0000-0000-0000-000000000304'),
-('00000000-0000-0000-0000-000000000411', 'Entertainment', 2, '00000000-0000-0000-0000-000000000304'),
-('00000000-0000-0000-0000-000000000412', 'Shopping', 3, '00000000-0000-0000-0000-000000000304'),
-
--- Q305
-('00000000-0000-0000-0000-000000000413', 'By avoiding practice', 1, '00000000-0000-0000-0000-000000000305'),
-('00000000-0000-0000-0000-000000000414', 'Through reading, practice and collaboration', 2, '00000000-0000-0000-0000-000000000305'),
-('00000000-0000-0000-0000-000000000415', 'By memorizing without understanding', 3, '00000000-0000-0000-0000-000000000305'),
-
--- Q306
-('00000000-0000-0000-0000-000000000416', 'Reading', 1, '00000000-0000-0000-0000-000000000306'),
-('00000000-0000-0000-0000-000000000417', 'Collaboration', 2, '00000000-0000-0000-0000-000000000306'),
-('00000000-0000-0000-0000-000000000418', 'Driving', 3, '00000000-0000-0000-0000-000000000306'),
-
--- Q307
-('00000000-0000-0000-0000-000000000419', 'A student', 1, '00000000-0000-0000-0000-000000000307'),
-('00000000-0000-0000-0000-000000000420', 'A teacher', 2, '00000000-0000-0000-0000-000000000307'),
-('00000000-0000-0000-0000-000000000421', 'A doctor', 3, '00000000-0000-0000-0000-000000000307'),
-
--- Q308
-('00000000-0000-0000-0000-000000000422', 'A restaurant', 1, '00000000-0000-0000-0000-000000000308'),
-('00000000-0000-0000-0000-000000000423', 'A university', 2, '00000000-0000-0000-0000-000000000308'),
-('00000000-0000-0000-0000-000000000424', 'A hospital', 3, '00000000-0000-0000-0000-000000000308'),
-
--- Q309
-('00000000-0000-0000-0000-000000000425', 'A restaurant menu', 1, '00000000-0000-0000-0000-000000000309'),
-('00000000-0000-0000-0000-000000000426', 'A bus ticket', 2, '00000000-0000-0000-0000-000000000309'),
-('00000000-0000-0000-0000-000000000427', 'Course information', 3, '00000000-0000-0000-0000-000000000309'),
-
--- Q310
-('00000000-0000-0000-0000-000000000428', 'A public event', 1, '00000000-0000-0000-0000-000000000310'),
-('00000000-0000-0000-0000-000000000429', 'A job interview', 2, '00000000-0000-0000-0000-000000000310'),
-('00000000-0000-0000-0000-000000000430', 'A university examination', 3, '00000000-0000-0000-0000-000000000310'),
-
--- Q311
-('00000000-0000-0000-0000-000000000431', 'On Monday', 1, '00000000-0000-0000-0000-000000000311'),
-('00000000-0000-0000-0000-000000000432', 'On Saturday', 2, '00000000-0000-0000-0000-000000000311'),
-('00000000-0000-0000-0000-000000000433', 'On Wednesday', 3, '00000000-0000-0000-0000-000000000311'),
-
--- Q312
-('00000000-0000-0000-0000-000000000434', 'At the supermarket', 1, '00000000-0000-0000-0000-000000000312'),
-('00000000-0000-0000-0000-000000000435', 'At the airport', 2, '00000000-0000-0000-0000-000000000312'),
-('00000000-0000-0000-0000-000000000436', 'On the event website', 3, '00000000-0000-0000-0000-000000000312'),
-
--- Q313
-('00000000-0000-0000-0000-000000000437', 'Artificial intelligence', 1, '00000000-0000-0000-0000-000000000313'),
-('00000000-0000-0000-0000-000000000438', 'Marine biology', 2, '00000000-0000-0000-0000-000000000313'),
-('00000000-0000-0000-0000-000000000439', 'Architecture', 3, '00000000-0000-0000-0000-000000000313'),
-
--- Q314
-('00000000-0000-0000-0000-000000000440', 'People', 1, '00000000-0000-0000-0000-000000000314'),
-('00000000-0000-0000-0000-000000000441', 'Patterns from data', 2, '00000000-0000-0000-0000-000000000314'),
-('00000000-0000-0000-0000-000000000442', 'Building materials', 3, '00000000-0000-0000-0000-000000000314'),
-
--- Q315
-('00000000-0000-0000-0000-000000000443', 'Traditional education', 1, '00000000-0000-0000-0000-000000000315'),
-('00000000-0000-0000-0000-000000000444', 'Environmental science', 2, '00000000-0000-0000-0000-000000000315'),
-('00000000-0000-0000-0000-000000000445', 'Artificial intelligence and machine learning', 3, '00000000-0000-0000-0000-000000000315'),
-
--- Q316
-('00000000-0000-0000-0000-000000000446', 'Ecosystems, agriculture and communities', 1, '00000000-0000-0000-0000-000000000316'),
-('00000000-0000-0000-0000-000000000447', 'Only transportation', 2, '00000000-0000-0000-0000-000000000316'),
-('00000000-0000-0000-0000-000000000448', 'Only technology', 3, '00000000-0000-0000-0000-000000000316'),
-
--- Q317
-('00000000-0000-0000-0000-000000000449', 'To develop computer games', 1, '00000000-0000-0000-0000-000000000317'),
-('00000000-0000-0000-0000-000000000450', 'To understand environmental effects', 2, '00000000-0000-0000-0000-000000000317'),
-('00000000-0000-0000-0000-000000000451', 'To increase tourism', 3, '00000000-0000-0000-0000-000000000317'),
-
--- Q318
-('00000000-0000-0000-0000-000000000452', 'Agriculture', 1, '00000000-0000-0000-0000-000000000318'),
-('00000000-0000-0000-0000-000000000453', 'Ecosystems', 2, '00000000-0000-0000-0000-000000000318'),
-('00000000-0000-0000-0000-000000000454', 'Space tourism', 3, '00000000-0000-0000-0000-000000000318'),
-
--- Q319
-('00000000-0000-0000-0000-000000000455', 'This essay will examine the main arguments...', 1, '00000000-0000-0000-0000-000000000319'),
-('00000000-0000-0000-0000-000000000456', 'Hey, let us talk about...', 2, '00000000-0000-0000-0000-000000000319'),
-('00000000-0000-0000-0000-000000000457', 'I kinda think...', 3, '00000000-0000-0000-0000-000000000319'),
-
--- Q320
-('00000000-0000-0000-0000-000000000458', 'Furthermore', 1, '00000000-0000-0000-0000-000000000320'),
-('00000000-0000-0000-0000-000000000459', 'Nevertheless', 2, '00000000-0000-0000-0000-000000000320'),
-('00000000-0000-0000-0000-000000000460', 'Similarly', 3, '00000000-0000-0000-0000-000000000320'),
-
--- Q321
-('00000000-0000-0000-0000-000000000461', 'For example', 1, '00000000-0000-0000-0000-000000000321'),
-('00000000-0000-0000-0000-000000000462', 'In contrast', 2, '00000000-0000-0000-0000-000000000321'),
-('00000000-0000-0000-0000-000000000463', 'In conclusion', 3, '00000000-0000-0000-0000-000000000321'),
-
--- Q322
-('00000000-0000-0000-0000-000000000464', 'The findings indicate a significant improvement.', 1, '00000000-0000-0000-0000-000000000322'),
-('00000000-0000-0000-0000-000000000465', 'The results are super cool.', 2, '00000000-0000-0000-0000-000000000322'),
-('00000000-0000-0000-0000-000000000466', 'Things got way better.', 3, '00000000-0000-0000-0000-000000000322'),
-
--- Q323
-('00000000-0000-0000-0000-000000000467', 'Although', 1, '00000000-0000-0000-0000-000000000323'),
-('00000000-0000-0000-0000-000000000468', 'Consequently', 2, '00000000-0000-0000-0000-000000000323'),
-('00000000-0000-0000-0000-000000000469', 'Meanwhile', 3, '00000000-0000-0000-0000-000000000323'),
-
--- Q324
-('00000000-0000-0000-0000-000000000470', 'A tiny issue', 1, '00000000-0000-0000-0000-000000000324'),
-('00000000-0000-0000-0000-000000000471', 'A minor concern', 2, '00000000-0000-0000-0000-000000000324'),
-('00000000-0000-0000-0000-000000000472', 'A substantial challenge', 3, '00000000-0000-0000-0000-000000000324');
-
-
--- =====================================================
 -- 6. TEST RESULT
--- =====================================================
-
 INSERT INTO test_result (
-    id, account_id, test_id,
-    score, correct_answers, total_questions,
-    status, started_at, completed_at
+    id, account_id, test_id, score, correct_answers,
+    total_questions, status, started_at, completed_at
 ) VALUES
-      ('00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', 100.0, 6, 6, 'COMPLETED', TIMESTAMP '2026-10-01 09:00:00', TIMESTAMP '2026-10-01 09:25:00'),
-      ('00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000102', 66.67, 4, 6, 'COMPLETED', TIMESTAMP '2026-10-03 10:00:00', TIMESTAMP '2026-10-03 10:20:00'),
-      ('00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000103', 83.33, 5, 6, 'COMPLETED', TIMESTAMP '2026-10-05 14:00:00', TIMESTAMP '2026-10-05 14:40:00'),
-      ('00000000-0000-0000-0000-000000000504', '00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000101', 50.0, 3, 6, 'COMPLETED', TIMESTAMP '2026-10-06 08:00:00', TIMESTAMP '2026-10-06 08:28:00'),
-      ('00000000-0000-0000-0000-000000000505', '00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000104', 75.0, 6, 8, 'COMPLETED', TIMESTAMP '2026-10-07 13:00:00', TIMESTAMP '2026-10-07 13:55:00'),
-      ('00000000-0000-0000-0000-000000000506', '00000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000102', NULL, 1, 6, 'IN_PROGRESS', TIMESTAMP '2026-10-08 15:00:00', NULL),
-      ('00000000-0000-0000-0000-000000000507', '00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000103', 100.0, 6, 6, 'COMPLETED', TIMESTAMP '2026-10-09 09:00:00', TIMESTAMP '2026-10-09 09:42:00'),
-      ('00000000-0000-0000-0000-000000000508', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000103', 33.33, 2, 6, 'COMPLETED', TIMESTAMP '2026-10-10 11:00:00', TIMESTAMP '2026-10-10 11:40:00');
+      (
+          '00000000-0000-0000-0000-000000000501',
+          '00000000-0000-0000-0000-000000000001',
+          '00000000-0000-0000-0000-000000000101',
+          100.00,
+          1,
+          1,
+          'COMPLETED',
+          TIMESTAMP '2026-01-10 09:00:00',
+          TIMESTAMP '2026-01-10 09:20:00'
+      ),
+      (
+          '00000000-0000-0000-0000-000000000502',
+          '00000000-0000-0000-0000-000000000001',
+          '00000000-0000-0000-0000-000000000102',
+          NULL,
+          0,
+          1,
+          'IN_PROGRESS',
+          TIMESTAMP '2026-01-11 10:00:00',
+          NULL
+      );
 
-
--- =====================================================
 -- 7. USER ANSWER
--- =====================================================
-
 INSERT INTO user_answer (
     id, test_result_id, question_id, user_answer, is_correct
 ) VALUES
--- William: Reading Fundamentals, all correct
-('00000000-0000-0000-0000-000000000601', '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000301', 'B', TRUE),
-('00000000-0000-0000-0000-000000000602', '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000302', 'A', TRUE),
-('00000000-0000-0000-0000-000000000603', '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000303', 'C', TRUE),
+      (
+          '00000000-0000-0000-0000-000000000601',
+          '00000000-0000-0000-0000-000000000501',
+          '00000000-0000-0000-0000-000000000301',
+          'A',
+          TRUE
+      ),
+      (
+          '00000000-0000-0000-0000-000000000602',
+          '00000000-0000-0000-0000-000000000502',
+          '00000000-0000-0000-0000-000000000302',
+          'TRUE',
+          TRUE
+      );
 
--- William: Listening, mixed answers
-('00000000-0000-0000-0000-000000000604', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000307', 'A', TRUE),
-('00000000-0000-0000-0000-000000000605', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000308', 'A', FALSE),
-('00000000-0000-0000-0000-000000000606', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000309', 'C', TRUE),
-
--- John: Academic Reading
-('00000000-0000-0000-0000-000000000607', '00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000313', 'A', TRUE),
-('00000000-0000-0000-0000-000000000608', '00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000314', 'B', TRUE),
-('00000000-0000-0000-0000-000000000609', '00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000315', 'A', FALSE),
-
--- Alice: Reading Fundamentals
-('00000000-0000-0000-0000-000000000610', '00000000-0000-0000-0000-000000000504', '00000000-0000-0000-0000-000000000301', 'B', TRUE),
-('00000000-0000-0000-0000-000000000611', '00000000-0000-0000-0000-000000000504', '00000000-0000-0000-0000-000000000302', 'B', FALSE),
-('00000000-0000-0000-0000-000000000612', '00000000-0000-0000-0000-000000000504', '00000000-0000-0000-0000-000000000303', 'A', FALSE),
-
--- David: Advanced Writing
-('00000000-0000-0000-0000-000000000613', '00000000-0000-0000-0000-000000000505', '00000000-0000-0000-0000-000000000319', 'A', TRUE),
-('00000000-0000-0000-0000-000000000614', '00000000-0000-0000-0000-000000000505', '00000000-0000-0000-0000-000000000320', 'B', TRUE),
-('00000000-0000-0000-0000-000000000615', '00000000-0000-0000-0000-000000000505', '00000000-0000-0000-0000-000000000321', 'C', TRUE),
-
--- Michael: In progress
-('00000000-0000-0000-0000-000000000616', '00000000-0000-0000-0000-000000000506', '00000000-0000-0000-0000-000000000307', 'A', TRUE),
-
--- Sophia: Academic Reading
-('00000000-0000-0000-0000-000000000617', '00000000-0000-0000-0000-000000000507', '00000000-0000-0000-0000-000000000313', 'A', TRUE),
-('00000000-0000-0000-0000-000000000618', '00000000-0000-0000-0000-000000000507', '00000000-0000-0000-0000-000000000314', 'B', TRUE),
-('00000000-0000-0000-0000-000000000619', '00000000-0000-0000-0000-000000000507', '00000000-0000-0000-0000-000000000315', 'C', TRUE),
-
--- William: second Academic Reading attempt
-('00000000-0000-0000-0000-000000000620', '00000000-0000-0000-0000-000000000508', '00000000-0000-0000-0000-000000000313', 'B', FALSE),
-('00000000-0000-0000-0000-000000000621', '00000000-0000-0000-0000-000000000508', '00000000-0000-0000-0000-000000000314', 'A', FALSE),
-('00000000-0000-0000-0000-000000000622', '00000000-0000-0000-0000-000000000508', '00000000-0000-0000-0000-000000000315', 'C', TRUE);
-
-
--- =====================================================
 -- 8. FOLDER VOCABULARY
--- =====================================================
-
 INSERT INTO folder_vocabulary (
     id, account_id, folder_name, created_at
 ) VALUES
-      ('00000000-0000-0000-0000-000000000701', '00000000-0000-0000-0000-000000000001', 'IELTS Academic Vocabulary', TIMESTAMP '2026-09-01 09:00:00'),
-      ('00000000-0000-0000-0000-000000000702', '00000000-0000-0000-0000-000000000001', 'Daily English', TIMESTAMP '2026-09-02 09:00:00'),
-      ('00000000-0000-0000-0000-000000000703', '00000000-0000-0000-0000-000000000002', 'Business English', TIMESTAMP '2026-09-03 09:00:00'),
-      ('00000000-0000-0000-0000-000000000704', '00000000-0000-0000-0000-000000000004', 'Technology Vocabulary', TIMESTAMP '2026-09-04 09:00:00'),
-      ('00000000-0000-0000-0000-000000000705', '00000000-0000-0000-0000-000000000005', 'Advanced Vocabulary', TIMESTAMP '2026-09-05 09:00:00'),
-      ('00000000-0000-0000-0000-000000000706', '00000000-0000-0000-0000-000000000008', 'Academic Words', TIMESTAMP '2026-09-06 09:00:00');
+    (
+        '00000000-0000-0000-0000-000000000701',
+        '00000000-0000-0000-0000-000000000001',
+        'IELTS Vocabulary',
+        TIMESTAMP '2026-01-05 08:00:00'
+    );
 
-
--- =====================================================
 -- 9. FLASH CARD
--- =====================================================
-
 INSERT INTO flash_card (
-    id, word, meaning, example,
-    audio_url, image_url,
-    review_count, interval_days,
-    next_review_at, last_review_at,
+    id, word, meaning, example, audio_url, image_url,
+    review_count, interval_days, next_review_at, last_review_at,
     folder_vocabulary_id
 ) VALUES
--- William: IELTS Academic Vocabulary
-('00000000-0000-0000-0000-000000000801', 'Significant', 'Important or large enough to be noticed.', 'There has been a significant increase in online learning.', NULL, NULL, 5, 7, TIMESTAMP '2026-11-20 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000701'),
-('00000000-0000-0000-0000-000000000802', 'Contribute', 'To help cause or achieve something.', 'Technology contributes to the development of modern education.', NULL, NULL, 3, 3, TIMESTAMP '2026-11-16 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000701'),
-('00000000-0000-0000-0000-000000000803', 'Nevertheless', 'Despite what has just been mentioned.', 'The task was difficult; nevertheless, we completed it.', NULL, NULL, 2, 2, TIMESTAMP '2026-11-15 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000701'),
-
--- William: Daily English
-('00000000-0000-0000-0000-000000000804', 'Commute', 'To travel regularly between home and work or school.', 'I commute to university by bus every morning.', NULL, NULL, 1, 1, TIMESTAMP '2026-11-14 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000702'),
-('00000000-0000-0000-0000-000000000805', 'Convenient', 'Easy and suitable for a particular purpose.', 'Online banking is convenient for busy people.', NULL, NULL, 4, 5, TIMESTAMP '2026-11-18 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000702'),
-('00000000-0000-0000-0000-000000000806', 'Affordable', 'Not too expensive.', 'Public transportation is an affordable way to travel.', NULL, NULL, 0, 0, NULL, NULL, '00000000-0000-0000-0000-000000000702'),
-
--- John's Business English
-('00000000-0000-0000-0000-000000000807', 'Negotiate', 'To discuss something in order to reach an agreement.', 'The two companies negotiated a new contract.', NULL, NULL, 3, 3, TIMESTAMP '2026-11-16 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000703'),
-('00000000-0000-0000-0000-000000000808', 'Revenue', 'Income generated by a business.', 'The company increased its annual revenue.', NULL, NULL, 2, 2, TIMESTAMP '2026-11-15 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000703'),
-('00000000-0000-0000-0000-000000000809', 'Stakeholder', 'A person or group affected by an organization or project.', 'Stakeholders attended the project review meeting.', NULL, NULL, 0, 0, NULL, NULL, '00000000-0000-0000-0000-000000000703'),
-
--- Alice: Technology Vocabulary
-('00000000-0000-0000-0000-000000000810', 'Algorithm', 'A set of steps used to solve a problem.', 'The algorithm processes the input data.', NULL, NULL, 4, 5, TIMESTAMP '2026-11-18 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000704'),
-('00000000-0000-0000-0000-000000000811', 'Database', 'An organized collection of stored information.', 'The application retrieves user information from the database.', NULL, NULL, 6, 10, TIMESTAMP '2026-11-23 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000704'),
-('00000000-0000-0000-0000-000000000812', 'Deployment', 'The process of making software available for use.', 'The team completed the deployment successfully.', NULL, NULL, 1, 1, TIMESTAMP '2026-11-14 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000704'),
-
--- David: Advanced Vocabulary
-('00000000-0000-0000-0000-000000000813', 'Substantial', 'Large in amount, size or importance.', 'The project requires a substantial investment.', NULL, NULL, 3, 3, TIMESTAMP '2026-11-16 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000705'),
-('00000000-0000-0000-0000-000000000814', 'Inevitable', 'Certain to happen and impossible to avoid.', 'Some changes are inevitable as technology develops.', NULL, NULL, 2, 2, TIMESTAMP '2026-11-15 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000705'),
-('00000000-0000-0000-0000-000000000815', 'Furthermore', 'In addition to what has already been said.', 'Furthermore, the study highlights several important limitations.', NULL, NULL, 0, 0, NULL, NULL, '00000000-0000-0000-0000-000000000705'),
-
--- Sophia: Academic Words
-('00000000-0000-0000-0000-000000000816', 'Hypothesis', 'An idea or explanation that can be tested.', 'The researchers tested their hypothesis through experiments.', NULL, NULL, 5, 7, TIMESTAMP '2026-11-20 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000706'),
-('00000000-0000-0000-0000-000000000817', 'Evidence', 'Information that supports whether something is true.', 'The report provides evidence to support the conclusion.', NULL, NULL, 2, 2, TIMESTAMP '2026-11-15 09:00:00', TIMESTAMP '2026-11-13 09:00:00', '00000000-0000-0000-0000-000000000706'),
-('00000000-0000-0000-0000-000000000818', 'Analyze', 'To examine something carefully and in detail.', 'Students need to analyze the results before drawing conclusions.', NULL, NULL, 0, 0, NULL, NULL, '00000000-0000-0000-0000-000000000706');
+    (
+        '00000000-0000-0000-0000-000000000801',
+        'comprehension',
+        'The ability to understand something.',
+        'Reading comprehension is an important academic skill.',
+        NULL,
+        NULL,
+        0,
+        0,
+        NULL,
+        NULL,
+        '00000000-0000-0000-0000-000000000701'
+    );

@@ -2,6 +2,7 @@ package com.englishlearning.question.entity;
 
 import com.englishlearning.questionoption.entity.QuestionOption;
 import com.englishlearning.testcontent.entity.TestContent;
+import com.englishlearning.useranswer.entity.UserAnswer;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -12,7 +13,8 @@ import java.util.UUID;
 public class Question {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID uuid;
 
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -24,6 +26,12 @@ public class Question {
             orphanRemoval = true)
     private List<QuestionOption> options = new ArrayList<>();
 
+    @OneToMany(
+            mappedBy = "question",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<UserAnswer> userAnswers = new ArrayList<>();
     // lưu ID của option đúng
     @Column
     private String correctAnswer;
@@ -81,5 +89,13 @@ public class Question {
 
     public void setTestContent(TestContent testContent) {
         this.testContent = testContent;
+    }
+
+    public List<UserAnswer> getUserAnswers() {
+        return userAnswers;
+    }
+
+    public void setUserAnswers(List<UserAnswer> userAnswers) {
+        this.userAnswers = userAnswers;
     }
 }

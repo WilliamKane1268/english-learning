@@ -13,7 +13,8 @@ import java.util.UUID;
 @Table
 public class TestContent {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID uuid;
 
     @Column(nullable = false)

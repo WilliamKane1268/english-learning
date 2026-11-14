@@ -66,7 +66,6 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public void banAccount(UUID id){
         Account account = accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
@@ -76,7 +75,6 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public void unbanAccount(UUID id){
         Account account = accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + id));
@@ -84,7 +82,6 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public void changeSubscriptionPlan(UUID uuid, AccountSubscriptionPlanUpdateRequest request){
         Account account = accountRepository.findById(uuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Account with this id is not existed: " + uuid));

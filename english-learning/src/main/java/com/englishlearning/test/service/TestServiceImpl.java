@@ -11,10 +11,12 @@ import com.englishlearning.test.mapper.TestMapper;
 import com.englishlearning.test.repository.TestRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Service
 public class TestServiceImpl implements TestService{
     private TestRepository testRepository;
     private TestMapper testMapper;

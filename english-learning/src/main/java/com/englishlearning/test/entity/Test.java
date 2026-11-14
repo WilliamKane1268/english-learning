@@ -4,6 +4,7 @@ import com.englishlearning.common.enums.AccessLevel;
 import com.englishlearning.common.enums.SkillType;
 import com.englishlearning.common.enums.TestLevel;
 import com.englishlearning.testcontent.entity.TestContent;
+import com.englishlearning.testresult.entity.TestResult;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -16,10 +17,11 @@ import java.util.UUID;
 public class Test {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID uuid;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length =  255)
     private String title;
 
     @Column
@@ -33,11 +35,21 @@ public class Test {
     private AccessLevel accessLevel;
 
     // Xóa một test thì xóa hết các dữ liệu liên quan
-    @OneToMany(mappedBy = "test",
+    @OneToMany(
+            mappedBy = "test",
             cascade = CascadeType.ALL,
-            orphanRemoval = true)
+            orphanRemoval = true
+    )
     private List<TestContent> testContents = new ArrayList<>();
 
+    @OneToMany(
+            mappedBy = "test",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<TestResult> testResults = new ArrayList<>();
+
+    @Column(nullable = false)
     private Integer durationMinutes;
 
     @Enumerated(EnumType.STRING)
@@ -131,5 +143,13 @@ public class Test {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<TestResult> getTestResults() {
+        return testResults;
+    }
+
+    public void setTestResults(List<TestResult> testResults) {
+        this.testResults = testResults;
     }
 }

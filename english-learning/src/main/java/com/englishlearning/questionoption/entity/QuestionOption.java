@@ -2,6 +2,7 @@ package com.englishlearning.questionoption.entity;
 
 import com.englishlearning.question.entity.Question;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Changelog;
 
 import java.util.UUID;
 
@@ -9,7 +10,8 @@ import java.util.UUID;
 public class QuestionOption {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID uuid;
 
     @Column(nullable = false)

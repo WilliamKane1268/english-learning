@@ -39,24 +39,24 @@ Accept: application/json
 ###
 
 ### 6. Ban account
-PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/ban
+PATCH {{baseUrl}}/api/v1/accounts/ban/{{accountId}}
 Accept: application/json
 
 ###
 
 ### 7. Unban account
-PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/unban
+PATCH {{baseUrl}}/api/v1/accounts/unban/{{accountId}}
 Accept: application/json
 
 ###
 
 ### 8. Change subscription plan
-PATCH {{baseUrl}}/api/v1/accounts/{{accountId}}/subscription
+PATCH {{baseUrl}}/api/v1/accounts/subscription/{{accountId}}
 Content-Type: application/json
 Accept: application/json
 
 {
-  "subscriptionPlan": "FREE",
+  "subscriptionPlan": "VIP",
   "subscriptionExpiresAt": "2027-11-13T23:59:59"
 }
 

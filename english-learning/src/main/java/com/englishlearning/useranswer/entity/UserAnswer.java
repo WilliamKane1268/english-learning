@@ -7,11 +7,12 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table
+@Table(name = "user_answer")
 public class UserAnswer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -22,10 +23,13 @@ public class UserAnswer {
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "user_answer")
     private String userAnswer;
 
+    @Column(name = "is_correct")
     private Boolean isCorrect;
+
 
     public UUID getId() {
         return id;
@@ -66,4 +70,5 @@ public class UserAnswer {
     public void setCorrect(Boolean correct) {
         isCorrect = correct;
     }
+
 }

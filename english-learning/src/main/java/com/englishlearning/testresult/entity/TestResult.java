@@ -12,11 +12,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table
+@Table(name = "test_result")
 public class TestResult {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id")
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -29,15 +30,20 @@ public class TestResult {
 
     private Double score;
 
+    @Column(name = "correct_anwers")
     private Integer correctAnswers;
 
+    @Column(name = "total_questions")
     private Integer totalQuestions;
 
+    @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private TestResultStatus status;
 
+    @Column(name = "started_at")
     private LocalDateTime startedAt;
 
+    @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
     @OneToMany(mappedBy = "testResult",

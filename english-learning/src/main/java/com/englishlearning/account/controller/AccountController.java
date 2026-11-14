@@ -5,6 +5,7 @@ import com.englishlearning.account.dto.request.AccountUpdateRequest;
 import com.englishlearning.account.dto.response.AccountResponse;
 import com.englishlearning.account.entity.Account;
 import com.englishlearning.account.service.AccountService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
@@ -18,46 +19,50 @@ public class AccountController {
 
     private final AccountService accountService;
 
-    public AccountController(AccountService accountService){
+    public AccountController(AccountService accountService) {
         this.accountService = accountService;
     }
 
     @GetMapping("/{id}")
-    public AccountResponse getAccountById(@PathVariable UUID id){
-        return accountService.getAccountById(id);
+    public ResponseEntity<AccountResponse> getAccountById(@PathVariable UUID id) {
+        return ResponseEntity.ok(accountService.getAccountById(id));
     }
 
     @GetMapping("/email/{email}")
-    public AccountResponse getAccountByEmail(@PathVariable String email){
-        return accountService.getAccountByEmail(email);
+    public ResponseEntity<AccountResponse> getAccountByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(accountService.getAccountByEmail(email));
     }
 
     @PutMapping("/{id}")
-    public  AccountResponse updateAccountById(@PathVariable UUID id,
-                                              @RequestBody AccountUpdateRequest request){
-        return accountService.updateAccount(id, request);
+    public ResponseEntity<AccountResponse> updateAccountById(
+            @PathVariable UUID id,
+            @Valid @RequestBody AccountUpdateRequest request) {
+        return ResponseEntity.ok(accountService.updateAccount(id, request));
     }
 
-    @GetMapping()
-    public Page<AccountResponse> getAllAccounts(Pageable pageable){
-        return accountService.getAllAccounts(pageable);
+    @GetMapping
+    public ResponseEntity<Page<AccountResponse>> getAllAccounts(Pageable pageable) {
+        return ResponseEntity.ok(accountService.getAllAccounts(pageable));
     }
 
-    @PatchMapping("/{id}/ban")
-    public ResponseEntity<Void> banAccount(@PathVariable UUID id){
+    @PatchMapping("/ban/{id}")
+    public ResponseEntity<Void>  banAccount(@PathVariable UUID id) {
         accountService.banAccount(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/unban")
-    public ResponseEntity<Void> unbanAccount(@PathVariable UUID id){
+    @PatchMapping("/unban/{id}")
+    public ResponseEntity<Void>  unBanAccount(@PathVariable UUID id) {
         accountService.unbanAccount(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/subscription")
-    public ResponseEntity<Void> changeSubscriptionPlan(@PathVariable UUID id, @RequestBody AccountSubscriptionPlanUpdateRequest request){
+    @PatchMapping("/subscription/{id}")
+    public ResponseEntity<Void>  subscribeToAccount(@PathVariable UUID id, @RequestBody AccountSubscriptionPlanUpdateRequest request) {
         accountService.changeSubscriptionPlan(id, request);
         return ResponseEntity.noContent().build();
     }
+
+
+
 }
