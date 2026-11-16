@@ -7,19 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class TestResultDetailResponse {
-    /*
-    - UID resultId: ID kết quả thi.
-- UUID testId: ID đề thi.
-- String title: Tên đề thi.
-- Double score: Điểm số.
-- Integer correctAnswers: Số câu đúng.
-- Integer totalQuestions: Tổng số câu hỏi.
-- TestResultStatus status: Trạng thái lượt thi.
-- LocalDateTime startedAt: Thời điểm bắt đầu.
-- LocalDateTime completedAt: Thời điểm hoàn thành.
-- List<QuestionResultDetailResponse> questions
-     */
-
+   // Dùng khi user bấm vào 1 lần thi cũ để xem chi tiết từng câu đúng/sai. Chứa thông tin tổng quan của lần thi đó kèm danh sách các câu hỏi chi tiết.
     private UUID resultId;
     private String title;
     private Double score;

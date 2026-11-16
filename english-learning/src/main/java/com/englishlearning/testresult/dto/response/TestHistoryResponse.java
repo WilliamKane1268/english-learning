@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class TestHistoryResponse {
+    // Dùng cho trang danh sách lịch sử thi. Chỉ chứa thông tin rút gọn (testTitle, score, completedAt...) và lược bỏ toàn bộ danh sách câu hỏi để API tải danh sách nhanh, nhẹ.
     private UUID resultId;
     private UUID testId;
     private String title;

@@ -1,26 +1,22 @@
 package com.englishlearning.testresult.dto.request;
 
+import com.englishlearning.useranswer.dto.request.SubmitAnswerRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 public class SubmitTestRequest {
+    //Chứa danh sách toàn bộ câu trả lời của user gửi lên khi bấm nút "Nộp bài".
+    @NotNull(message = "Danh sách câu trả lời không được để trống")
+    @Valid // Quan trọng: kích hoạt validate cho từng phần tử SubmitAnswerRequest bên trong list
+    private List<SubmitAnswerRequest> answers;
 
-    @NotNull
-    private String questionId;
-    private String userAnswer;
-
-    public String getQuestionId() {
-        return questionId;
+    public List<SubmitAnswerRequest> getAnswers() {
+        return answers;
     }
 
-    public void setQuestionId(String questionId) {
-        this.questionId = questionId;
-    }
-
-    public String getUserAnswer() {
-        return userAnswer;
-    }
-
-    public void setUserAnswer(String userAnswer) {
-        this.userAnswer = userAnswer;
+    public void setAnswers(List<SubmitAnswerRequest> answers) {
+        this.answers = answers;
     }
 }

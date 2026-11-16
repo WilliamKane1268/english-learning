@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class QuestionResultDetailResponse {
-
+    // Lúc này bài đã thi xong nên nó mở khóa đầy đủ dữ liệu: cả userAnswer, correctAnswer, và isCorrect để Frontend tô màu xanh/đỏ từng câu.
     private UUID questionId;
     private String questionType;
     private List<QuestionOptionResponse> options;

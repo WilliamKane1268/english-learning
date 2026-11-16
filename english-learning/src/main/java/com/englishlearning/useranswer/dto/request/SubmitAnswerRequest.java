@@ -1,15 +1,26 @@
 package com.englishlearning.useranswer.dto.request;
 
 import java.util.List;
+import java.util.UUID;
 
 public class SubmitAnswerRequest {
-    private List<SubmitAnswerRequest> answers;
+    // Đại diện cho 1 câu trả lời lẻ (questionId, userAnswer).
+    private UUID questionId;
+    private String userAnswer;
 
-    public List<SubmitAnswerRequest> getAnswers() {
-        return answers;
+    public UUID getQuestionId() {
+        return questionId;
     }
 
-    public void setAnswers(List<SubmitAnswerRequest> answers) {
-        this.answers = answers;
+    public void setQuestionId(UUID questionId) {
+        this.questionId = questionId;
+    }
+
+    public String getUserAnswer() {
+        return userAnswer;
+    }
+
+    public void setUserAnswer(String userAnswer) {
+        this.userAnswer = userAnswer;
     }
 }
