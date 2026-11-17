@@ -20,13 +20,21 @@ public class FolderVocabulary {
     @JoinColumn(name = "account_id", nullable = false)
     private Account account;
 
-    @Column(nullable = false)
+    @Column(name = "folder_name", nullable = false)
     private String folderName;
 
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @OneToMany(mappedBy = "folderVocabulary")
+    @OneToMany(mappedBy = "folderVocabulary", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FlashCard> flashCards = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+    }
 
     public UUID getId() {
         return id;

@@ -16,27 +16,43 @@ public class FlashCard {
     @Column(nullable = false)
     private String word;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String meaning;
 
     @Column(columnDefinition = "TEXT")
     private String example;
 
+    @Column(name = "audio_url")
     private String audioUrl;
 
+    @Column(name = "image_url")
     private String imageUrl;
 
-    private Integer reviewCount;
+    @Column(name = "review_count", nullable = false)
+    private Integer reviewCount = 0;
 
-    private Integer intervalDays;
+    @Column(name = "interval_days", nullable = false)
+    private Integer intervalDays = 0;
 
+    @Column(name = "next_review_at")
     private LocalDateTime nextReviewAt;
 
+    @Column(name = "last_review_at")
     private LocalDateTime lastReviewAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_vocabulary_id", nullable = false)
     private FolderVocabulary folderVocabulary;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.reviewCount == null) {
+            this.reviewCount = 0;
+        }
+        if (this.intervalDays == null) {
+            this.intervalDays = 0;
+        }
+    }
 
     public UUID getId() {
         return id;
