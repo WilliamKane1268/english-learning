@@ -1,6 +1,8 @@
 package com.englishlearning.testresult.dto.response;
 
+import com.englishlearning.common.enums.QuestionType;
 import com.englishlearning.questionoption.dto.response.QuestionOptionResponse;
+import com.englishlearning.useranswer.entity.UserAnswer;
 
 import java.util.List;
 import java.util.UUID;
@@ -8,7 +10,8 @@ import java.util.UUID;
 public class QuestionResultDetailResponse {
     // Lúc này bài đã thi xong nên nó mở khóa đầy đủ dữ liệu: cả userAnswer, correctAnswer, và isCorrect để Frontend tô màu xanh/đỏ từng câu.
     private UUID questionId;
-    private String questionType;
+    private String questionContent;
+    private QuestionType questionType;
     private List<QuestionOptionResponse> options;
     private String userAnswer;
     private String correctAnswer;
@@ -23,11 +26,19 @@ public class QuestionResultDetailResponse {
         this.questionId = questionId;
     }
 
-    public String getQuestionType() {
+    public String getQuestionContent() {
+        return questionContent;
+    }
+
+    public void setQuestionContent(String questionContent) {
+        this.questionContent = questionContent;
+    }
+
+    public QuestionType getQuestionType() {
         return questionType;
     }
 
-    public void setQuestionType(String questionType) {
+    public void setQuestionType(QuestionType questionType) {
         this.questionType = questionType;
     }
 

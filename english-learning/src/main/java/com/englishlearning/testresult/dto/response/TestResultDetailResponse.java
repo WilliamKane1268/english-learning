@@ -16,7 +16,7 @@ public class TestResultDetailResponse {
     private TestResultStatus status;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
-    List<QuestionResultDetailResponse> quetions;
+    List<QuestionResultDetailResponse> questions;
 
     public UUID getResultId() {
         return resultId;
@@ -82,11 +82,11 @@ public class TestResultDetailResponse {
         this.completedAt = completedAt;
     }
 
-    public List<QuestionResultDetailResponse> getQuetions() {
-        return quetions;
+    public List<QuestionResultDetailResponse> getQuestions() {
+        return questions;
     }
 
-    public void setQuetions(List<QuestionResultDetailResponse> quetions) {
-        this.quetions = quetions;
+    public void setQuestions(List<QuestionResultDetailResponse> questions) {
+        this.questions = questions;
     }
 }
