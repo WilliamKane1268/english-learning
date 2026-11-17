@@ -8,9 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class TestAttemptResponse {
-    /*
-    resultId, testId, title, durationMinutes, startedAt
-     */
+    // Gói toàn bộ thông tin phiên thi vừa tạo (resultId, title, durationMinutes, startedAt) và chứa danh sách các câu hỏi bên trong.
     @NotNull
     private UUID resultId;
     @NotNull

@@ -9,5 +9,4 @@ import java.util.UUID;
 
 public interface TestContentRepository extends JpaRepository<TestContent, UUID> {
     List<TestContent> findAllByTest(Test test);
-
 }

@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public interface TestRepository extends JpaRepository<Test, UUID> {
     Page<Test> findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
-
+    AccessLevel findAccessLevelById(UUID id);
     // Ở dưới trời biết
     @Query("""
         SELECT t FROM Test t

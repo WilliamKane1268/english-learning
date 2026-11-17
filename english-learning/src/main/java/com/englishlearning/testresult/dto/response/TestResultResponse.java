@@ -6,17 +6,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class TestResultResponse {
-    /*
-    - UUID resultId: ID kết quả thi (TestResult.id).
-- UUID testId: ID đề thi.
-- String title: Tên đề thi.
-- Double score: Điểm số.
-- Integer correctAnswers: Số câu trả lời đúng.
-- Integer totalQuestions: Tổng số câu hỏi.
-- TestResultStatus status: Trạng thái lượt thi.
-- LocalDateTime startedAt: Thời điểm bắt đầu.
-- LocalDateTime completedAt: Thời điểm hoàn thành.
-     */
+    // Trả về kết quả tổng quan ngay sau khi hệ thống chấm xong (score, correctAnswers, totalQuestions, status) để hiển thị màn hình chúc mừng/báo điểm nhanh.
     private UUID resultId;
     private UUID testId;
     private String title;

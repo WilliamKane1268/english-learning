@@ -7,11 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class QuestionForAttemptResponse {
-
-    /*
-    questionId, questionContent, questionType, options, orderIndex
-     */
-
+    // Đại diện cho từng câu hỏi hiển thị trên màn hình làm bài. Đặc điểm quan trọng: Chỉ có questionId, nội dung, options...
     private UUID questionId;
     private String questionContent;
     private QuestionType questionType;
