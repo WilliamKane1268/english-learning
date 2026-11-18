@@ -3,6 +3,8 @@ package com.englishlearning.useranswer.mapper;
 import com.englishlearning.question.entity.Question;
 import com.englishlearning.questionoption.mapper.QuestionOptionMapper;
 import com.englishlearning.testresult.dto.response.QuestionResultDetailResponse;
+import com.englishlearning.testresult.entity.TestResult;
+import com.englishlearning.useranswer.dto.request.SubmitAnswerRequest;
 import com.englishlearning.useranswer.dto.response.UserAnswerResponse;
 import com.englishlearning.useranswer.entity.UserAnswer;
 import org.springframework.stereotype.Component;
@@ -28,6 +30,17 @@ public class UserAnswerMapper {
         response.setUserAnswer(userAnswer.getUserAnswer());
         response.setCorrect(userAnswer.getCorrect());
         return response;
+    }
+
+    public UserAnswer toUserAnswer(SubmitAnswerRequest request,Question question, TestResult testResult, boolean isCorrect){
+        if (request == null || testResult == null || question == null) return null;
+        UserAnswer userAnswer = new UserAnswer();
+        userAnswer.setCorrect(isCorrect);
+        userAnswer.setId(request.getQuestionId());
+        userAnswer.setQuestion(question);
+        userAnswer.setTestResult(testResult);
+        userAnswer.setUserAnswer(request.getUserAnswer());
+        return userAnswer;
     }
 
     public List<UserAnswerResponse> toUserAnswerResponseList(List<UserAnswer> userAnswers) {

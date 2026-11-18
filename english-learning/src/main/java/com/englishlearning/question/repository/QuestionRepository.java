@@ -13,4 +13,5 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
     List<Question> findAllByTestContentIn(
             List<TestContent> testContents
     );
+    List<Question> findAllByTestContentInOrderByOrderIndexAsc(List<TestContent> testContents);
 }

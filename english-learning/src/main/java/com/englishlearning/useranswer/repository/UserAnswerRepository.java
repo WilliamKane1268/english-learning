@@ -4,6 +4,7 @@ import com.englishlearning.useranswer.entity.UserAnswer;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface UserAnswerRepository extends JpaRepository<UserAnswer, UUID> {
@@ -14,5 +15,6 @@ public interface UserAnswerRepository extends JpaRepository<UserAnswer, UUID> {
 
     List<UserAnswer> findAllByTestResultId(UUID testResultId);
     boolean existsByTestResultIdAndQuestionId(UUID testResultId, UUID questionId);
+    Optional<UserAnswer> findByTestResultIdAndQuestionId(UUID testResultId, UUID questionId);
 
 }
