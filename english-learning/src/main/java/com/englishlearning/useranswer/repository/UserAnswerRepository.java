@@ -14,7 +14,8 @@ public interface UserAnswerRepository extends JpaRepository<UserAnswer, UUID> {
      */
 
     List<UserAnswer> findAllByTestResultId(UUID testResultId);
-    boolean existsByTestResultIdAndQuestionId(UUID testResultId, UUID questionId);
-    Optional<UserAnswer> findByTestResultIdAndQuestionId(UUID testResultId, UUID questionId);
+
+    boolean existsByTestResultIdAndQuestion_Uuid(UUID testResultId, UUID questionUuid);
+    Optional<UserAnswer> findByTestResult_IdAndQuestion_Uuid(UUID testResultId, UUID questionId);
 
 }

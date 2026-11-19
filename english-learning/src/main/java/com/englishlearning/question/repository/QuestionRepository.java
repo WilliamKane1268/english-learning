@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface QuestionRepository extends JpaRepository<Question, UUID> {
     List<Question> findAllByTestContent(TestContent testContent);
-    long countByTestContentIdIn(List<UUID> contentIds);
+    long countByTestContentUuidIn(List<UUID> contentIds);
     List<Question> findAllByTestContentIn(
             List<TestContent> testContents
     );

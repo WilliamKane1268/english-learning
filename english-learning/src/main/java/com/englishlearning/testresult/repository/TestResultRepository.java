@@ -1,6 +1,5 @@
 package com.englishlearning.testresult.repository;
 
-import com.englishlearning.account.entity.Account;
 import com.englishlearning.common.enums.TestResultStatus;
 import com.englishlearning.testresult.entity.TestResult;
 import org.springframework.data.domain.Page;
@@ -8,22 +7,34 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public interface TestResultRepository extends JpaRepository<TestResult, UUID> {
 
-    Optional<TestResult> findtById(UUID id);
-    List<TestResult> findAllByAccountId(UUID accountId);
-    Page<TestResult> findAllByTestUuid(UUID testId, Pageable pageable);
-    List<TestResult> findByAccountIdAndTestId(UUID accountId, UUID testId);
-    Integer CountByAccountIdAndTestId(UUID accountId, UUID testId);
+    List<TestResult> findAllByAccount_Uuid(UUID accountUuid);
+
+    Page<TestResult> findAllByTest_Uuid(UUID testUuid, Pageable pageable);
+
+    List<TestResult> findByAccount_UuidAndTest_Uuid(UUID accountUuid, UUID testUuid);
+
+    Integer countByAccount_UuidAndTest_Uuid(UUID accountUuid, UUID testUuid);
+
     List<TestResult> findAllByStatus(TestResultStatus status);
-    Optional<TestResult> findByIdAndAccountIdAndTestId(UUID resultId, UUID testId, UUID accountId);
-    Page<TestResult> findAllByAccountId(UUID accountId, Pageable pageable);
+
+    Optional<TestResult> findByIdAndAccount_UuidAndTest_Uuid(
+            UUID resultId,
+            UUID accountUuid,
+            UUID testUuid
+    );
+
+    Page<TestResult> findAllByAccount_Uuid(UUID accountUuid, Pageable pageable);
+
     @Query("SELECT tr FROM TestResult tr " +
             "WHERE tr.account.uuid = :accountId " +
             "AND (:testId IS NULL OR tr.test.uuid = :testId) " +
@@ -36,15 +47,4 @@ public interface TestResultRepository extends JpaRepository<TestResult, UUID> {
             @Param("toDate") LocalDateTime toDate,
             Pageable pageable
     );
-    Page<TestResult> findByAccountIdAndTestIdAndCompletedAtBeforeAndStartedAtAfter(
-            UUID accountId,
-            UUID testId,
-            LocalDateTime toDate,
-            LocalDateTime fromDate,
-            Pageable pageable
-    );
-    Page<TestResult> findAllByResultId(UUID resultId, Pageable pageable);
-
-
-    UUID account(Account account);
 }

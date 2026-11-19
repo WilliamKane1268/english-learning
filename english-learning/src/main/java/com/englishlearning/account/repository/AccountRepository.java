@@ -11,6 +11,6 @@ import java.util.UUID;
 public interface AccountRepository extends JpaRepository<Account, UUID> {
     Optional<Account> findByEmail(String email);
     boolean existsByEmail(String email);
-    AccountStatus findStatusById(UUID id);
-    AccessLevel findAccessLevelById(UUID id);
+    AccountStatus findStatusByUuid(UUID uuid);
+    AccessLevel findAccessLevelByUuid(UUID uuid);
 }

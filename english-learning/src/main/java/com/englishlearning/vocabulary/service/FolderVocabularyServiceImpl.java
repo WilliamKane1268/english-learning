@@ -39,12 +39,12 @@ public class FolderVocabularyServiceImpl {
 
     public FolderResponse updateFolder(UUID accountId, UUID folderId, FolderUpdateRequest request){
         Account account = accountRepository.findById(accountId).orElseThrow(()-> new ResourceNotFoundException("Account with this id is not existed: " + accountId));
-        Optional<FolderVocabulary> folderVocabulary = folderVocabularyRepository.findByIdAndAccountId(accountId,folderId);
+        Optional<FolderVocabulary> folderVocabulary = folderVocabularyRepository.findByIdAndAccount_Uuid(accountId,folderId);
         folderVocabularyMapper.updateFolder(folderVocabulary.get(),request);
         return folderVocabularyMapper.toFolderResponse(folderVocabulary.get());
     }
-    void deleteFolder(UUID accountId, UUID folderId);
-    FolderDetailResponse getFolderById(UUID accountId, UUID folderId);
-    List<FolderResponse> getAllFoldersByAccount(UUID accountId);
-    VocabularyStatisticsResponse getFolderStatistics(UUID accountId);
+    // void deleteFolder(UUID accountId, UUID folderId);
+    // FolderDetailResponse getFolderById(UUID accountId, UUID folderId);
+    // List<FolderResponse> getAllFoldersByAccount(UUID accountId);
+    // VocabularyStatisticsResponse getFolderStatistics(UUID accountId);
 }

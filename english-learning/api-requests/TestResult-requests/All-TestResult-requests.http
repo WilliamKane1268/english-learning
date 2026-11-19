@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+
+# Dữ liệu kết quả COMPLETED có sẵn trong Seed Data
+@completedTestId = 00000000-0000-0000-0000-000000000101
+@completedResultId = 00000000-0000-0000-0000-000000000501
+
+# Dữ liệu phiên đang IN_PROGRESS có sẵn trong Seed Data
+@inProgressTestId = 00000000-0000-0000-0000-000000000102
+@inProgressResultId = 00000000-0000-0000-0000-000000000502
+
+
+### 1. [GET] Xem điểm và thông tin tổng quan kết quả bài thi (Endpoint 1)
+GET {{baseUrl}}/api/v1/tests/{{completedTestId}}/results/{{completedResultId}}?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 2. [GET] Xem chi tiết từng câu hỏi, đáp án đã chọn và đáp án đúng (Endpoint 2)
+GET {{baseUrl}}/api/v1/tests/{{completedTestId}}/results/{{completedResultId}}/details?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 2b. [GET - Test lỗi] Xem chi tiết đáp án khi bài vẫn đang IN_PROGRESS (Kỳ vọng: Bị chặn không cho xem)
+GET {{baseUrl}}/api/v1/tests/{{inProgressTestId}}/results/{{inProgressResultId}}/details?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 3. [GET] Xem toàn bộ lịch sử làm bài của tài khoản hiện tại (Endpoint 3 - Không lọc)
+GET {{baseUrl}}/api/v1/accounts/me/results?accountId={{accountId}}&page=0&size=10
+Accept: application/json
+
+###
+
+### 3b. [GET] Lọc lịch sử làm bài theo testId và khoảng thời gian (Endpoint 3 - Có lọc)
+GET {{baseUrl}}/api/v1/accounts/me/results?accountId={{accountId}}&testId={{completedTestId}}&fromDate=2026-01-01T00:00:00&toDate=2026-12-31T23:59:59&page=0&size=10
+Accept: application/json
+
+###
+
+### 4. [GET] Xem một kết quả cụ thể trong lịch sử theo resultId (Endpoint 4)
+GET {{baseUrl}}/api/v1/accounts/me/results/{{completedResultId}}?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 5. [GET - Admin] Xem danh sách tất cả kết quả của một đề thi (Endpoint 5)
+GET {{baseUrl}}/api/v1/admin/tests/{{completedTestId}}/results?page=0&size=10
+Accept: application/json
+
+###

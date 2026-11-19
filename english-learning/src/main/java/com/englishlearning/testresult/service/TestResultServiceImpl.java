@@ -97,7 +97,7 @@ public class TestResultServiceImpl implements  TestResultService{
     ) {
         Page<TestResult> testResults =
                 testResultRepository
-                        .findByAccountIdAndTestIdAndCompletedAtBeforeAndStartedAtAfter(
+                        .findMyResults(
                                 accountId, testId, toDate, fromDate, pageable
                         );
 
@@ -113,6 +113,6 @@ public class TestResultServiceImpl implements  TestResultService{
     @Override
     public Page<TestResultResponse> getTestResultsForAdmin(UUID testId, Pageable pageable){
         Test test = testRepository.findById(testId).orElseThrow(()-> new ResourceNotFoundException("Test with this id is not existed: " + testId));
-        return testResultRepository.findAllByTestUuid(testId, pageable).map(testResultMapper::toTestResultResponse);
+        return testResultRepository.findAllByTest_Uuid(testId, pageable).map(testResultMapper::toTestResultResponse);
     }
 }

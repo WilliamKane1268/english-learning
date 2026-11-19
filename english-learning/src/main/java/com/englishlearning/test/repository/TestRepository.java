@@ -3,7 +3,6 @@ package com.englishlearning.test.repository;
 import com.englishlearning.common.enums.AccessLevel;
 import com.englishlearning.common.enums.SkillType;
 import com.englishlearning.common.enums.TestLevel;
-import com.englishlearning.test.dto.response.TestSummaryResponse;
 import com.englishlearning.test.entity.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,7 +14,7 @@ import java.util.UUID;
 
 public interface TestRepository extends JpaRepository<Test, UUID> {
     Page<Test> findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
-    AccessLevel findAccessLevelById(UUID id);
+    AccessLevel findAccessLevelByUuid(UUID id);
     // Ở dưới trời biết
     @Query("""
         SELECT t FROM Test t

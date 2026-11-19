@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+
+# Đề thi FREE (Reading Fundamentals)
+@freeTestId = 00000000-0000-0000-0000-000000000101
+@freeQuestionId = 00000000-0000-0000-0000-000000000301
+
+# Đề thi VIP (Academic Reading) - dùng để test chặn quyền FREE
+@vipTestId = 00000000-0000-0000-0000-000000000103
+
+# Phiên làm bài đang IN_PROGRESS có sẵn trong Seed Data (Listening Practice)
+@inProgressTestId = 00000000-0000-0000-0000-000000000102
+@inProgressResultId = 00000000-0000-0000-0000-000000000502
+@inProgressQuestionId = 00000000-0000-0000-0000-000000000302
+
+# Kết quả đã COMPLETED có sẵn trong Seed Data
+@completedResultId = 00000000-0000-0000-0000-000000000501
+
+
+### 1. [POST] Bắt đầu làm bài thi mới (Tạo mới 1 TestResult ở trạng thái IN_PROGRESS)
+POST {{baseUrl}}/api/v1/tests/{{freeTestId}}/attempts?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 1b. [POST - Test lỗi] Tài khoản FREE mở đề VIP (Kỳ vọng: Lỗi chặn quyền)
+POST {{baseUrl}}/api/v1/tests/{{vipTestId}}/attempts?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 2. [GET] Lấy dữ liệu phiên đang làm bài (Dùng ID 0502 có sẵn trong DB, kiểm tra correctAnswer bị ẩn)
+GET {{baseUrl}}/api/v1/tests/{{inProgressTestId}}/attempts/{{inProgressResultId}}?accountId={{accountId}}
+Accept: application/json
+
+###
+
+### 3. [PUT] Lưu hoặc cập nhật câu trả lời nháp (Dùng ID 0502 đang IN_PROGRESS)
+PUT {{baseUrl}}/api/v1/tests/{{inProgressTestId}}/attempts/{{inProgressResultId}}/answers?accountId={{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "answers": [
+    {
+      "questionId": "{{inProgressQuestionId}}",
+      "userAnswer": "TRUE"
+    }
+  ]
+}
+
+###
+
+### 4. [POST] Nộp bài thi và chấm điểm tự động (Nộp phiên 0502 -> chuyển sang COMPLETED hoặc EXPIRED)
+POST {{baseUrl}}/api/v1/tests/{{inProgressTestId}}/attempts/{{inProgressResultId}}/submit?accountId={{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "answers": [
+    {
+      "questionId": "{{inProgressQuestionId}}",
+      "userAnswer": "TRUE"
+    }
+  ]
+}
+
+###
+
+### 4b. [POST - Test lỗi] Cố tình nộp lại bài đã COMPLETED (ID 0501 trong DB -> Kỳ vọng: Bị chặn)
+POST {{baseUrl}}/api/v1/tests/{{freeTestId}}/attempts/{{completedResultId}}/submit?accountId={{accountId}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+###
