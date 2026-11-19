@@ -6,6 +6,9 @@ import com.englishlearning.questionoption.mapper.QuestionOptionMapper;
 import com.englishlearning.test.entity.Test;
 import com.englishlearning.testresult.dto.response.*;
 import com.englishlearning.testresult.entity.TestResult;
+import com.englishlearning.useranswer.entity.UserAnswer;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,6 +19,20 @@ public class TestResultMapper {
 
     public TestResultMapper(QuestionOptionMapper questionOptionMapper){
         this.questionOptionMapper = questionOptionMapper;
+    }
+
+    public QuestionResultDetailResponse toQuestionResultDetailResponse(Question question, UserAnswer userAnswer){
+        if (question == null) return null;
+        QuestionResultDetailResponse response = new QuestionResultDetailResponse();
+        response.setQuestionContent(question.getQuestionContent());
+        response.setOptions(question.getOptions().stream().map(questionOptionMapper::toResponse).toList());
+        response.setOrderIndex(question.getOrderIndex());
+        response.setQuestionId(question.getUuid());
+        response.setQuestionType(question.getTestContent().getQuestionType());
+        response.setCorrect(question.getCorrectAnswer().equalsIgnoreCase(userAnswer.getUserAnswer().trim()));
+        response.setUserAnswer(userAnswer.getUserAnswer());
+        response.setCorrectAnswer(question.getCorrectAnswer());
+        return response;
     }
 
     public QuestionForAttemptResponse toQuestionForAttemptResponse(Question question){
@@ -29,7 +46,7 @@ public class TestResultMapper {
         return response;
     };
 
-    public TestAttemptResponse toTestAttemptResponse(TestResult result, Test test, List<Question> questions){
+    public TestAttemptResponse toTestAttemptResponse(TestResult result, Test test, List<Question> questions, List<UserAnswer> useranwers){
         if (result == null || test == null || questions == null) return null;
         TestAttemptResponse response = new TestAttemptResponse();
         response.setTestId(test.getUuid());
@@ -84,6 +101,7 @@ public class TestResultMapper {
         response.setTotalQuestions(testResult.getTotalQuestions());
         return response;
     };
+
     public List<TestHistoryResponse> toTestHistoryResponseList(List<TestResult> testResults) {
         if (testResults == null) return null;
         return testResults.stream().map(this::toTestHistoryResponse).toList();

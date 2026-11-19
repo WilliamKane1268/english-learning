@@ -29,6 +29,7 @@ import com.englishlearning.useranswer.mapper.UserAnswerMapper;
 import com.englishlearning.useranswer.repository.UserAnswerRepository;
 import org.springframework.cglib.core.Local;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -36,6 +37,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Service
 public class TestAttemptServiceImpl implements TestAttemptService{
 
     private final TestResultRepository testResultRepository;
@@ -121,8 +123,9 @@ public class TestAttemptServiceImpl implements TestAttemptService{
         testResult.setCorrectAnswers(0);
         testResult.setScore(0.0);
         TestResult savedtestResult = testResultRepository.save(testResult);
-        return  testResultMapper.toTestAttemptResponse(savedtestResult,test,questions);
+        return  testResultMapper.toTestAttemptResponse(savedtestResult,test,questions,Collections.emptyList());
     }
+
     @Override
     public UserAnswerResponse saveAnswer(UUID resultId, SubmitAnswerRequest request, UUID accountId){
         TestResult testResult = testResultRepository.findById(resultId).orElseThrow(()-> new ResourceNotFoundException("Test Result with this id is not existed: " + resultId));
@@ -247,5 +250,28 @@ public class TestAttemptServiceImpl implements TestAttemptService{
         TestResult savedTestResult = testResultRepository.save(testResult);
 
         return testResultMapper.toTestResultResponse(savedTestResult);
+    }
+
+    public TestAttemptResponse getTestAttempt(UUID testId, UUID resultId, UUID accountId){
+        TestResult testResult = testResultRepository.findById(resultId).orElseThrow(() -> new ResourceNotFoundException("Test Result with this id is not existed: " + resultId));
+
+        if (!testResult.getTest().getUuid().equals(testId)) { // Đổi thành .getId() nếu Test dùng id
+            throw new IllegalArgumentException("Test Result " + resultId + " does not belong to Test " + testId);
+        }
+        if (!testResult.getAccount().getUuid().equals(accountId)) { // Đổi thành .getUuid() nếu Account dùng uuid
+            throw new AccessDeniedException("You do not have permission to access this test attempt");
+        }
+        if (testResult.getStatus() != TestResultStatus.IN_PROGRESS) {
+            throw new IllegalStateException("This test attempt is already finished");
+        }
+
+        // 5. Lấy toàn bộ nội dung và câu hỏi của đề thi theo đúng thứ tự
+        Test test = testResult.getTest();
+        List<TestContent> testContents = testContentRepository.findAllByTestOrderByOrderIndexAsc(test);
+        List<Question> questions = questionRepository.findAllByTestContentInOrderByOrderIndexAsc(testContents);
+        // 6. Lấy các câu trả lời nháp mà người dùng đã lưu trước đó trong phiên này
+        List<UserAnswer> savedAnswers = userAnswerRepository.findAllByTestResultId(resultId);
+        // 7. Map sang TestAttemptResponse (ẩn correctAnswer, kèm các đáp án nháp đã lưu)
+        return testResultMapper.toTestAttemptResponse(testResult, test, questions, savedAnswers);
     }
 }

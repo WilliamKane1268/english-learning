@@ -11,5 +11,6 @@ import java.util.UUID;
 public interface TestContentRepository extends JpaRepository<TestContent, UUID> {
     List<TestContent> findAllByTest(Test test);
     List<TestContent> findAllByTestOrderByOrderIndexAsc(Test test);
+    List<TestContent> findAllByTestResultId(UUID resultId);
 
 }
