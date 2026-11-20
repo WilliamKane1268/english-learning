@@ -53,4 +53,24 @@ public interface FlashCardRepository extends JpaRepository<FlashCard, UUID> {
             @Param("folderId") UUID folderId,
             @Param("now") LocalDateTime now
     );
+
+    @Query("""
+    SELECT f FROM FlashCard f
+    WHERE f.folderVocabulary.account.uuid = :accountId
+      AND f.reviewCount > 0
+    ORDER BY f.lastReviewAt DESC
+    """)
+    List<FlashCard> findReviewedFlashCardsByAccountId(@Param("accountId") UUID accountId);
+
+    @Query("""
+    SELECT f FROM FlashCard f
+    WHERE f.folderVocabulary.id = :folderId
+      AND (LOWER(f.word) LIKE LOWER(CONCAT('%', :keyword, '%'))
+           OR LOWER(f.meaning) LIKE LOWER(CONCAT('%', :keyword, '%')))
+""")
+    List<FlashCard> searchByFolderIdAndKeyword(
+            @Param("folderId") UUID folderId,
+            @Param("keyword") String keyword
+    );
+
 }

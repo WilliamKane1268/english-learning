@@ -30,7 +30,7 @@ public class TestResult {
 
     private Double score;
 
-    @Column(name = "correct_anwers")
+    @Column(name = "correct_answers")
     private Integer correctAnswers;
 
     @Column(name = "total_questions")

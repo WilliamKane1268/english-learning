@@ -10,11 +10,12 @@ import com.englishlearning.vocabulary.dto.response.FolderDetailResponse;
 import com.englishlearning.vocabulary.dto.response.FolderResponse;
 import com.englishlearning.vocabulary.entity.FolderVocabulary;
 import com.englishlearning.vocabulary.mapper.FolderVocabularyMapper;
+import com.englishlearning.vocabulary.repository.FlashCardRepository;
 import com.englishlearning.vocabulary.repository.FolderVocabularyRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -23,11 +24,13 @@ public class FolderVocabularyServiceImpl {
     private final FolderVocabularyMapper folderVocabularyMapper;
     private final AccountRepository accountRepository;
     private final FolderVocabularyRepository folderVocabularyRepository;
+    private final FlashCardRepository flashCardRepository;
 
-    public FolderVocabularyServiceImpl(FolderVocabularyMapper folderVocabularyMapper, AccountRepository accountRepository, FolderVocabularyRepository folderVocabularyRepository) {
+    public FolderVocabularyServiceImpl(FolderVocabularyMapper folderVocabularyMapper, AccountRepository accountRepository, FolderVocabularyRepository folderVocabularyRepository,FlashCardRepository flashCardRepository) {
         this.folderVocabularyMapper = folderVocabularyMapper;
         this.accountRepository = accountRepository;
         this.folderVocabularyRepository = folderVocabularyRepository;
+        this.flashCardRepository = flashCardRepository;
     }
 
     public FolderResponse createFolder(UUID accountId, FolderCreateRequest request){
@@ -39,12 +42,33 @@ public class FolderVocabularyServiceImpl {
 
     public FolderResponse updateFolder(UUID accountId, UUID folderId, FolderUpdateRequest request){
         Account account = accountRepository.findById(accountId).orElseThrow(()-> new ResourceNotFoundException("Account with this id is not existed: " + accountId));
-        Optional<FolderVocabulary> folderVocabulary = folderVocabularyRepository.findByIdAndAccount_Uuid(accountId,folderId);
-        folderVocabularyMapper.updateFolder(folderVocabulary.get(),request);
-        return folderVocabularyMapper.toFolderResponse(folderVocabulary.get());
+        FolderVocabulary folderVocabulary = folderVocabularyRepository.findByIdAndAccount_Uuid(accountId,folderId).orElseThrow(() -> new ResourceNotFoundException("Folder with this id is not existed: " + folderId));
+        folderVocabularyMapper.updateFolder(folderVocabulary,request);
+        return folderVocabularyMapper.toFolderResponse(folderVocabulary);
     }
-    // void deleteFolder(UUID accountId, UUID folderId);
-    // FolderDetailResponse getFolderById(UUID accountId, UUID folderId);
-    // List<FolderResponse> getAllFoldersByAccount(UUID accountId);
-    // VocabularyStatisticsResponse getFolderStatistics(UUID accountId);
+    public void deleteFolder(UUID accountId, UUID folderId){
+        Account account = accountRepository.findById(accountId).orElseThrow(()-> new ResourceNotFoundException("Account with this id is not existed: " + accountId));
+        FolderVocabulary folderVocabulary = folderVocabularyRepository.findByIdAndAccount_Uuid(accountId,folderId).orElseThrow(() -> new ResourceNotFoundException("Folder with this id is not existed: " + folderId));
+        folderVocabularyRepository.delete(folderVocabulary);
+    }
+    public FolderDetailResponse getFolderById(UUID accountId, UUID folderId){
+        Account account = accountRepository.findById(accountId).orElseThrow(()-> new ResourceNotFoundException("Account with this id is not existed: " + accountId));
+        return folderVocabularyMapper.toFolderDetailResponse(folderVocabularyRepository.findByIdAndAccount_Uuid(accountId,folderId).orElseThrow(() -> new ResourceNotFoundException("Folder with this id is not existed: " + folderId)));
+    }
+    public List<FolderResponse> getAllFoldersByAccount(UUID accountId){
+        return folderVocabularyRepository.findAllByAccount_UuidOrderByCreatedAtDesc(accountId).stream().map(folderVocabularyMapper::toFolderResponse).toList();
+    }
+    public VocabularyStatisticsResponse getFolderStatistics(UUID accountId){
+        Account account = accountRepository.findById(accountId).orElseThrow(()-> new ResourceNotFoundException("Account with this id is not existed: " + accountId));
+        VocabularyStatisticsResponse response = new VocabularyStatisticsResponse();
+        Integer totalFolders = getAllFoldersByAccount(accountId).size();
+        Integer totalFlashCards = getAllFoldersByAccount(accountId).stream().mapToInt(FolderResponse::getTotalFlashCards).sum();
+        Integer dueFlashCards = flashCardRepository.findDueFlashCardsByAccountId(accountId, LocalDateTime.now()).size();
+        Integer reviewdFlashCards = flashCardRepository.findReviewedFlashCardsByAccountId(accountId).size();
+        response.setTotalFlashCards(totalFlashCards);
+        response.setTotalFolders(totalFolders);
+        response.setDueFlashCards(dueFlashCards);
+        response.setReviewdFlashCards(reviewdFlashCards);
+        return response;
+    }
 }

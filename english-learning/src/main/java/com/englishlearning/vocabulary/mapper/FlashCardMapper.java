@@ -47,11 +47,12 @@ public class FlashCardMapper {
         response.setImageUrl(request.getImageUrl());
         return response;
     }
-    public void updateFlashCard(FlashCard flashCard, FlashCardUpdateRequest request){
+    public FlashCard updateFlashCard(FlashCard flashCard, FlashCardUpdateRequest request){
         flashCard.setWord(request.getWord());
         flashCard.setMeaning(request.getMeaning());
         flashCard.setExample(request.getExample());
         flashCard.setAudioUrl(request.getAudioUrl());
         flashCard.setImageUrl(request.getImageUrl());
+        return flashCard;
     }
 }
