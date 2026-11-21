@@ -1,0 +1,49 @@
+
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+@folderId = 00000000-0000-0000-0000-000000000701
+@cardId = 00000000-0000-0000-0000-000000000801
+
+### 1. Get all due flashcards
+GET {{baseUrl}}/api/v1/flashcards/review/due?accountId={{accountId}}
+
+### 2. Get due flashcards by folder
+GET {{baseUrl}}/api/v1/flashcards/review/due?accountId={{accountId}}&folderId={{folderId}}
+
+### 3. Count due flashcards
+GET {{baseUrl}}/api/v1/flashcards/review/due/count?accountId={{accountId}}
+
+### 4. Review flashcard - Again
+POST {{baseUrl}}/api/v1/flashcards/{{cardId}}/review?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "quality": "AGAIN"
+}
+
+### 5. Review flashcard - Hard
+POST {{baseUrl}}/api/v1/flashcards/{{cardId}}/review?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "quality": "HARD"
+}
+
+### 6. Review flashcard - Good
+POST {{baseUrl}}/api/v1/flashcards/{{cardId}}/review?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "quality": "GOOD"
+}
+
+### 7. Review flashcard - Easy
+POST {{baseUrl}}/api/v1/flashcards/{{cardId}}/review?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "quality": "EASY"
+}
+
+### 8. Get review statistics
+GET {{baseUrl}}/api/v1/flashcards/review/statistics?accountId={{accountId}}

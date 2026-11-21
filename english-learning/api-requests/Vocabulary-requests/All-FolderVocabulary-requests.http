@@ -1,0 +1,32 @@
+
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+@folderId =  00000000-0000-0000-0000-000000000701
+
+### 1. Create folder
+POST {{baseUrl}}/api/v1/flashcards/folders?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "folderName": "IELTS Speaking Vocabulary"
+}
+
+### 2. Get all folders
+GET {{baseUrl}}/api/v1/flashcards?accountId={{accountId}}
+
+### 3. Get folder by ID
+GET {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}?accountId={{accountId}}
+
+### 4. Update folder
+PUT {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "folderName": "IELTS Academic Vocabulary"
+}
+
+### 5. Get folder statistics
+GET {{baseUrl}}/api/v1/flashcards/statistics?accountId={{accountId}}
+
+### 6. Delete folder
+DELETE {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}?accountId={{accountId}}

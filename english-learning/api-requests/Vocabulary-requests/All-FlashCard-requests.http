@@ -1,0 +1,44 @@
+
+@baseUrl = http://localhost:8080
+@accountId = 00000000-0000-0000-0000-000000000001
+@folderId = 00000000-0000-0000-0000-000000000701
+@cardId = 00000000-0000-0000-0000-000000000801
+
+### 1. Create flashcard
+POST {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "word": "comprehensive",
+  "meaning": "Including or dealing with all aspects of something.",
+  "example": "The report provides a comprehensive analysis of the problem.",
+  "audioUrl": "https://example.com/audio/comprehensive.mp3",
+  "imageUrl": "https://example.com/images/comprehensive.jpg"
+}
+
+### 2. Get all flashcards in folder
+GET {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards?accountId={{accountId}}
+
+### 3. Get flashcard by ID
+GET {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards/{{cardId}}?accountId={{accountId}}
+
+### 4. Search flashcards
+GET {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards/search?accountId={{accountId}}&keyword=comprehensive
+
+### 5. Search flashcards without keyword
+GET {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards/search?accountId={{accountId}}
+
+### 6. Update flashcard
+PUT {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards/{{cardId}}?accountId={{accountId}}
+Content-Type: application/json
+
+{
+  "word": "comprehension",
+  "meaning": "The ability to understand something.",
+  "example": "Reading comprehension is essential for academic success.",
+  "audioUrl": "https://example.com/audio/comprehension.mp3",
+  "imageUrl": "https://example.com/images/comprehension.jpg"
+}
+
+### 7. Delete flashcard
+DELETE {{baseUrl}}/api/v1/flashcards/folders/{{folderId}}/cards/{{cardId}}?accountId={{accountId}}
