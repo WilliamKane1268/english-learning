@@ -1,6 +1,7 @@
 package com.englishlearning.vocabulary.review;
 
 import com.englishlearning.common.enums.ReviewQuality;
+import com.englishlearning.vocabulary.dto.response.FlashCardReviewResponse;
 import com.englishlearning.vocabulary.entity.FlashCard;
 import org.springframework.stereotype.Component;
 
@@ -9,12 +10,18 @@ import java.time.LocalDateTime;
 @Component
 public class ReviewScheduleCalculator {
 
-    public ReviewScheduleCalculator(FlashCard card, ReviewQuality reviewQuality ){
+    public FlashCard updateSchedule(FlashCard card, ReviewQuality reviewQuality ){
+        if (card == null) {
+            throw new IllegalArgumentException("FlashCard must not be null");
+        }
+        if (reviewQuality == null) {
+            throw new IllegalArgumentException("ReviewQuality must not be null");
+        }
         LocalDateTime now = LocalDateTime.now();
         int currentInterval = (card.getIntervalDays() != null) ? card.getIntervalDays() : 0;
         int currentReviewCount = (card.getReviewCount() != null) ? card.getReviewCount() : 0;
-        int newInterval;
-        LocalDateTime nextReviewAt;
+        int newInterval = 0;
+        LocalDateTime nextReviewAt = LocalDateTime.MIN;
         switch(reviewQuality){
             case ReviewQuality.AGAIN -> {
                 // Không nhớ: học lại sau 10 phút
@@ -62,6 +69,7 @@ public class ReviewScheduleCalculator {
         card.setNextReviewAt(nextReviewAt);
         card.setReviewCount(currentReviewCount + 1);
         card.setLastReviewAt(LocalDateTime.now());
+        return card;
     }
 
 }

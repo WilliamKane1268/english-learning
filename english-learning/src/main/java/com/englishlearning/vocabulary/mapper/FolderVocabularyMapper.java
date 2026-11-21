@@ -29,7 +29,8 @@ public class FolderVocabularyMapper {
         folderVocabulary.setFolderName(request.getFolderName());
         return folderVocabulary;
     }
-    public void updateFolder(FolderVocabulary folderVocabulary, FolderUpdateRequest request){
+    public FolderVocabulary updateFolder(FolderVocabulary folderVocabulary, FolderUpdateRequest request){
         folderVocabulary.setFolderName(request.getFolderName());
+        return folderVocabulary;
     }
 }

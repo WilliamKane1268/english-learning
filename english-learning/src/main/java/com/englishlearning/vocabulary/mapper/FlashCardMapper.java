@@ -35,6 +35,8 @@ public class FlashCardMapper {
         response.setImageUrl(flashCard.getImageUrl());
         response.setReviewCount(flashCard.getReviewCount());
         response.setIntervalDays(flashCard.getIntervalDays());
+        response.setLastReviewAt(flashCard.getLastReviewAt());
+        response.setNextReviewAt(flashCard.getNextReviewAt());
         return  response;
     }
     public FlashCard toFlashcard(FlashCardCreateRequest request){

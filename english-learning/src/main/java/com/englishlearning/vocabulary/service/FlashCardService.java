@@ -4,10 +4,12 @@ import com.englishlearning.vocabulary.dto.request.FlashCardCreateRequest;
 import com.englishlearning.vocabulary.dto.request.FlashCardReviewRequest;
 import com.englishlearning.vocabulary.dto.request.FlashCardUpdateRequest;
 import com.englishlearning.vocabulary.dto.response.FlashCardResponse;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public interface FlashCardService {
     FlashCardResponse createFlashCard(UUID accountId, UUID folderId, FlashCardCreateRequest request);
 
@@ -17,13 +19,15 @@ public interface FlashCardService {
 
     FlashCardResponse getFlashCardById(UUID accountId, UUID flashcardId);
 
-    List<FlashCardResponse> getFlashCardByFolder(UUID accountId, UUID folderId);
+    List<FlashCardResponse> searchFlashCard(UUID accountId, UUID folderId, String keyword);
 
-    List<FlashCardResponse> searchFlashCard(UUID folderId, String keyword);
+    List<FlashCardResponse> getFlashCardByFolder(UUID accountId, UUID folderId);
 
     FlashCardResponse moveFlashCard(UUID accountId, UUID flashcardId, UUID targetFolderId);
 
     List<FlashCardResponse> getDueFlashCardsByFolder(UUID accountId, UUID folderId);
+
+    List<FlashCardResponse> getDueFlashCards(UUID accountId);
 
     FlashCardResponse reviewFlashCard(UUID accountId, UUID flashcardId, FlashCardReviewRequest request);
 }

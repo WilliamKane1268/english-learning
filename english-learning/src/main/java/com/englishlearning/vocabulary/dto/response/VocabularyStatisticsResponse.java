@@ -1,4 +1,4 @@
-package com.englishlearning.vocabulary.dto.request;
+package com.englishlearning.vocabulary.dto.response;
 
 public class VocabularyStatisticsResponse {
     /*

@@ -1,5 +1,6 @@
 package com.englishlearning.vocabulary.dto.response;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class FlashCardReviewResponse {
@@ -11,6 +12,8 @@ public class FlashCardReviewResponse {
     private String imageUrl;
     private Integer reviewCount;
     private Integer intervalDays;
+    private LocalDateTime nextReviewAt;
+    private LocalDateTime lastReviewAt;
 
     public UUID getId() {
         return id;
@@ -74,5 +77,21 @@ public class FlashCardReviewResponse {
 
     public void setIntervalDays(Integer intervalDays) {
         this.intervalDays = intervalDays;
+    }
+
+    public LocalDateTime getNextReviewAt() {
+        return nextReviewAt;
+    }
+
+    public void setNextReviewAt(LocalDateTime nextReviewAt) {
+        this.nextReviewAt = nextReviewAt;
+    }
+
+    public LocalDateTime getLastReviewAt() {
+        return lastReviewAt;
+    }
+
+    public void setLastReviewAt(LocalDateTime lastReviewAt) {
+        this.lastReviewAt = lastReviewAt;
     }
 }
