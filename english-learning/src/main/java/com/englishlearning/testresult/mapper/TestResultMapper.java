@@ -29,9 +29,17 @@ public class TestResultMapper {
         response.setOrderIndex(question.getOrderIndex());
         response.setQuestionId(question.getUuid());
         response.setQuestionType(question.getTestContent().getQuestionType());
-        response.setCorrect(question.getCorrectAnswer().equalsIgnoreCase(userAnswer.getUserAnswer().trim()));
-        response.setUserAnswer(userAnswer.getUserAnswer());
+
+        String submittedAnswer = (userAnswer != null) ? userAnswer.getUserAnswer() : null;
+        response.setUserAnswer(submittedAnswer);
         response.setCorrectAnswer(question.getCorrectAnswer());
+
+        if (submittedAnswer != null && !submittedAnswer.isBlank() && question.getCorrectAnswer() != null) {
+            response.setCorrect(question.getCorrectAnswer().equalsIgnoreCase(submittedAnswer.trim()));
+        } else {
+            response.setCorrect(false);
+        }
+
         return response;
     }
 

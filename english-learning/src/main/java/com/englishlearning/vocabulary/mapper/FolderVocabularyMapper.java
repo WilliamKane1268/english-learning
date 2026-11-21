@@ -12,6 +12,7 @@ public class FolderVocabularyMapper {
 
     public FolderResponse toFolderResponse(FolderVocabulary folderVocabulary){
         FolderResponse response = new FolderResponse();
+        response.setId(folderVocabulary.getId());
         response.setTotalFlashCards(folderVocabulary.getFlashCards().size());
         response.setCreatedAt(folderVocabulary.getCreatedAt());
         response.setFolderName(folderVocabulary.getFolderName());
@@ -19,6 +20,7 @@ public class FolderVocabularyMapper {
     }
     public FolderDetailResponse toFolderDetailResponse(FolderVocabulary folderVocabulary){
         FolderDetailResponse response = new FolderDetailResponse();
+        response.setId(folderVocabulary.getId());
         response.setFolderName(folderVocabulary.getFolderName());
         response.setCreatedDate(folderVocabulary.getCreatedAt());
         response.setFlashCards(folderVocabulary.getFlashCards());

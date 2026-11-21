@@ -4,11 +4,21 @@ import com.englishlearning.vocabulary.entity.FlashCard;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 public class FolderDetailResponse {
+    private UUID id;
     private String folderName;
     private LocalDateTime createdDate;
     private List<FlashCard> flashCards;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
     public LocalDateTime getCreatedDate() {
         return createdDate;
