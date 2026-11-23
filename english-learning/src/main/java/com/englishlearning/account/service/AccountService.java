@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 public interface AccountService {
+    Account createAccount(String googleId, String email, String name);
     AccountResponse getAccountById(UUID id);
     AccountResponse getAccountByEmail(String email);
     AccountResponse updateAccount(UUID uuid, AccountUpdateRequest request);

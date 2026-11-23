@@ -22,7 +22,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 to="/tests"
-                className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 font-semibold px-8 py-3 rounded-xl hover:bg-blue-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-brand-500 text-white font-semibold px-8 py-3 rounded-xl hover:bg-brand-400 border border-brand-400 transition-colors"
               >
                 <TestTube2 className="w-5 h-5" />
                 Browse Tests
@@ -93,7 +93,7 @@ export default function HomePage() {
             <p className="text-blue-100 mb-7 text-lg">Start with a free test today. No registration required.</p>
             <Link
               to="/tests"
-              className="inline-flex items-center gap-2 bg-white text-brand-700 font-semibold px-10 py-3 rounded-xl hover:bg-blue-50 transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-500 text-white font-semibold px-8 py-3 rounded-xl hover:bg-brand-400 border border-brand-400 transition-colors"
             >
               Start Learning Free
             </Link>

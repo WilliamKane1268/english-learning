@@ -18,6 +18,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -33,6 +34,20 @@ public class AccountServiceImpl implements AccountService{
     public AccountServiceImpl(AccountRepository accountRepository, AccountMapper accountMapper){
         this.accountRepository = accountRepository;
         this.accountMapper = accountMapper;
+    }
+
+    @Override
+    public Account createAccount(String googleId, String email, String name){
+        Account account = new Account();
+        account.setSubscriptionPlan(SubscriptionPlan.FREE);
+        account.setStatus(AccountStatus.ACTIVE);
+        account.setName(name);
+        account.setCreatedAt(LocalDateTime.now());
+        account.setEmail(email);
+        account.setGoogleId(googleId);
+        account.setRole(Role.USER);
+        accountRepository.save(account);
+        return account;
     }
 
     @Override
