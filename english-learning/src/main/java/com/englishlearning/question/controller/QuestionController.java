@@ -21,7 +21,7 @@ public class QuestionController {
         this.questionService = questionService;
     }
 
-    @PostMapping("/contents/questions/{contentId}")
+    @PostMapping("/contents/{contentId}/questions")
     public ResponseEntity<QuestionResponseWithAnswer> createQuestion(@PathVariable("contentId") UUID contentId, @RequestBody QuestionCreateRequest request) {
         return ResponseEntity.ok().body(questionService.createQuestion(contentId, request));
     }
@@ -37,7 +37,7 @@ public class QuestionController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/contents/questions/{contentId}")
+    @GetMapping("/contents/{contentId}/questions")
     public ResponseEntity<List<QuestionResponseWithoutAnswer>> getQuestionsByContentId(@PathVariable("contentId") UUID contentId) {
         return ResponseEntity.ok().body(questionService.getQuestionsByContentId(contentId));
     }

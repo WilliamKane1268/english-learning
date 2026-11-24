@@ -1,420 +1,415 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Clock, ChevronLeft, ChevronRight, Send, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { testAttemptApi } from '@/api/testAttemptApi';
 import { useAuth } from '@/context/AuthContext';
 import type { TestAttemptResponse, QuestionForAttemptResponse } from '@/types/test';
-import type { SubmitTestRequest } from '@/types/testResult';
+import type { SubmitAnswerRequest } from '@/types/testResult';
+import {
+  Clock,
+  Send,
+  ArrowLeft,
+  ArrowRight,
+  AlertTriangle,
+  Bookmark,
+  Sparkles,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
-
-function useCountdownTimer(startedAt: string | undefined, durationMinutes: number | undefined) {
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(() => {
-    if (!startedAt || !durationMinutes) return 3600;
-    const deadlineTime = new Date(startedAt).getTime() + durationMinutes * 60 * 1000;
-    return Math.max(0, Math.floor((deadlineTime - Date.now()) / 1000));
-  });
-
-  useEffect(() => {
-    if (!startedAt || !durationMinutes) return;
-    const deadlineTime = new Date(startedAt).getTime() + durationMinutes * 60 * 1000;
-
-    const updateTimer = () => {
-      const remaining = Math.max(0, Math.floor((deadlineTime - Date.now()) / 1000));
-      setSecondsRemaining(remaining);
-    };
-
-    updateTimer();
-    const timerInterval = setInterval(updateTimer, 1000);
-    return () => clearInterval(timerInterval);
-  }, [startedAt, durationMinutes]);
-
-  const displayMinutes = Math.floor(secondsRemaining / 60);
-  const displaySeconds = secondsRemaining % 60;
-  const isExpiringSoon = secondsRemaining <= 300 && secondsRemaining > 0;
-  const isTimeExpired = secondsRemaining === 0;
-
-  return { displayMinutes, displaySeconds, isExpiringSoon, isTimeExpired, secondsRemaining };
-}
-
-function QuestionItemRenderer({
-  question,
-  savedAnswer,
-  onSelectAnswer,
-}: {
-  question: QuestionForAttemptResponse;
-  savedAnswer: string;
-  onSelectAnswer: (questionId: string, answer: string) => void;
-}) {
-  const { questionType, options } = question;
-
-  if (questionType === 'MULTIPLE_CHOICE') {
-    const sortedOptions = [...options].sort((a, b) => a.orderIndex - b.orderIndex);
-    return (
-      <div className="space-y-3">
-        {sortedOptions.map((option, optionIndex) => {
-          const optionLetter = String.fromCharCode(65 + optionIndex);
-          const isSelected = savedAnswer.toUpperCase() === optionLetter;
-          return (
-            <label
-              key={option.id}
-              className={`flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                isSelected
-                  ? 'border-indigo-600 bg-indigo-50/70 shadow-xs'
-                  : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <input
-                type="radio"
-                name={question.questionId}
-                value={optionLetter}
-                checked={isSelected}
-                onChange={() => onSelectAnswer(question.questionId, optionLetter)}
-                className="mt-0.5 accent-indigo-600 w-4 h-4 cursor-pointer"
-              />
-              <div className="text-sm text-slate-800">
-                <span className="font-bold text-indigo-700 mr-2">{optionLetter}.</span>
-                {option.optionContent}
-              </div>
-            </label>
-          );
-        })}
-      </div>
-    );
-  }
-
-  if (questionType === 'TRUE_FALSE_NOT_GIVEN') {
-    const choices = ['TRUE', 'FALSE', 'NOT GIVEN'];
-    return (
-      <div className="flex flex-col sm:flex-row gap-3">
-        {choices.map(choice => {
-          const isSelected = savedAnswer.toUpperCase() === choice;
-          return (
-            <label
-              key={choice}
-              className={`flex-1 flex items-center justify-center gap-2 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
-                isSelected
-                  ? 'border-indigo-600 bg-indigo-50/70 shadow-xs font-semibold'
-                  : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <input
-                type="radio"
-                name={question.questionId}
-                value={choice}
-                checked={isSelected}
-                onChange={() => onSelectAnswer(question.questionId, choice)}
-                className="accent-indigo-600 w-4 h-4 cursor-pointer"
-              />
-              <span className="text-sm text-slate-800">{choice}</span>
-            </label>
-          );
-        })}
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <input
-        type="text"
-        value={savedAnswer}
-        onChange={event => onSelectAnswer(question.questionId, event.target.value)}
-        placeholder="Type your answer here..."
-        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-colors"
-      />
-      <p className="text-xs text-slate-400 mt-1.5">For fill-in-the-blank or matching questions, enter exact response text.</p>
-    </div>
-  );
-}
+import ConfirmationModal from '@/components/common/ConfirmationModal';
 
 export default function TestAttemptPage() {
   const { testId, resultId } = useParams<{ testId: string; resultId: string }>();
   const navigate = useNavigate();
   const { accountId } = useAuth();
 
-  const [testAttempt, setTestAttempt] = useState<TestAttemptResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswersMap, setUserAnswersMap] = useState<Record<string, string>>({});
-  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const [attempt, setAttempt] = useState<TestAttemptResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Exam state
+  const [currentIndex, setCurrentIndex] = useState(0);
+  // Map questionId -> optionId or user answer string
+  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Record<string, boolean>>({});
+
+  // Countdown timer in seconds
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const autoSaveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
 
-  const { displayMinutes, displaySeconds, isExpiringSoon, isTimeExpired } = useCountdownTimer(
-    testAttempt?.startedAt,
-    testAttempt?.durationMinutes
-  );
+  // Auto-save debouncer ref
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Load attempt data
   useEffect(() => {
     if (!testId || !resultId || !accountId) return;
-    setIsLoading(true);
-    testAttemptApi.getTestAttempt(testId, resultId, accountId)
-      .then(attemptResponse => {
-        setTestAttempt(attemptResponse);
-        const initialAnswers: Record<string, string> = {};
-        attemptResponse.userAnswers.forEach(question => {
-          initialAnswers[question.questionId] = '';
-        });
-        setUserAnswersMap(initialAnswers);
-      })
-      .catch((error: any) => {
-        setErrorMessage(error?.message ?? 'Failed to load test attempt. The session may have concluded.');
-      })
-      .finally(() => setIsLoading(false));
+
+    let isMounted = true;
+    async function loadAttempt() {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await testAttemptApi.getTestAttempt(testId!, resultId!, accountId);
+
+        if (isMounted) {
+          setAttempt(data);
+
+          // Calculate remaining seconds based on startedAt and durationMinutes
+          const startTime = new Date(data.startedAt).getTime();
+          const durationMs = data.durationMinutes * 60 * 1000;
+          const endTime = startTime + durationMs;
+          const remainingSec = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
+          setTimeLeft(remainingSec);
+        }
+      } catch (err: unknown) {
+        console.error('Failed to load exam session:', err);
+        const apiErr = err as { message?: string };
+        if (isMounted) {
+          setError(apiErr?.message || 'Không thể vào phòng thi. Phiên làm bài có thể đã hoàn thành hoặc hết hạn.');
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    loadAttempt();
+    return () => {
+      isMounted = false;
+    };
   }, [testId, resultId, accountId]);
 
-  const handleSelectAnswer = useCallback((questionId: string, answer: string) => {
-    setUserAnswersMap(previousMap => ({ ...previousMap, [questionId]: answer }));
-  }, []);
+  // Handle final submit function
+  const handleSubmitTest = useCallback(async () => {
+    if (!testId || !resultId || !accountId) return;
 
-  const buildSubmissionPayload = useCallback((): SubmitTestRequest => ({
-    answers: Object.entries(userAnswersMap)
-      .filter(([, answerText]) => answerText.trim() !== '')
-      .map(([questionId, answerText]) => ({ questionId, userAnswer: answerText.trim() })),
-  }), [userAnswersMap]);
-
-  // Periodic autosave every 30 seconds
-  useEffect(() => {
-    if (!testAttempt || !testId || !resultId || !accountId) return;
-    autoSaveIntervalRef.current = setInterval(async () => {
-      const payload = buildSubmissionPayload();
-      if (payload.answers.length > 0) {
-        try {
-          await testAttemptApi.saveTestAnswers(testId, resultId, accountId, payload);
-        } catch {
-          // Silent background autosave
-        }
-      }
-    }, 30_000);
-
-    return () => {
-      if (autoSaveIntervalRef.current) clearInterval(autoSaveIntervalRef.current);
-    };
-  }, [testAttempt, testId, resultId, accountId, buildSubmissionPayload]);
-
-  const handleSubmitAttempt = useCallback(async () => {
-    if (!testId || !resultId || !accountId || isSubmitting) return;
-    setIsSubmitting(true);
     try {
-      const payload = buildSubmissionPayload();
-      const resultResponse = await testAttemptApi.submitTestAttempt(testId, resultId, accountId, payload);
-      navigate(`/tests/${testId}/results/${resultResponse.resultId}`, { replace: true });
-    } catch (error: any) {
-      setErrorMessage(error?.message ?? 'Submission failed. Please try again.');
+      setIsSubmitting(true);
+      const answerList: SubmitAnswerRequest[] = Object.entries(userAnswers).map(([qid, ans]) => ({
+        questionId: qid,
+        userAnswer: ans,
+      }));
+
+      const res = await testAttemptApi.submitTestAttempt(testId, resultId, accountId, {
+        answers: answerList,
+      });
+
+      setConfirmSubmitOpen(false);
+      // Navigate to result summary
+      navigate(`/tests/${testId}/results/${res.resultId}`, { replace: true });
+    } catch (err: unknown) {
+      console.error('Failed to submit test:', err);
+      const apiErr = err as { message?: string };
+      alert(apiErr?.message || 'Nộp bài thất bại. Vui lòng thử lại.');
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitModalOpen(false);
     }
-  }, [testId, resultId, accountId, isSubmitting, buildSubmissionPayload, navigate]);
+  }, [testId, resultId, accountId, userAnswers, navigate]);
 
-  // Auto-submit when time expires
+  // Countdown timer tick
   useEffect(() => {
-    if (isTimeExpired && testAttempt && !isSubmitting) {
-      handleSubmitAttempt();
+    if (timeLeft === null || timeLeft <= 0) {
+      if (timeLeft === 0 && !isSubmitting && attempt) {
+        // Auto submit when time runs out!
+        handleSubmitTest();
+      }
+      return;
     }
-  }, [isTimeExpired, testAttempt, isSubmitting, handleSubmitAttempt]);
 
-  if (isLoading) {
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timeLeft, isSubmitting, attempt, handleSubmitTest]);
+
+  // Periodic auto save draft answers
+  const saveDraftAnswers = useCallback(
+    async (updatedAnswers: Record<string, string>) => {
+      if (!testId || !resultId || !accountId) return;
+
+      const answerList: SubmitAnswerRequest[] = Object.entries(updatedAnswers).map(([qid, ans]) => ({
+        questionId: qid,
+        userAnswer: ans,
+      }));
+
+      if (answerList.length === 0) return;
+
+      try {
+        await testAttemptApi.saveTestAnswers(testId, resultId, accountId, {
+          answers: answerList,
+        });
+      } catch (err) {
+        console.warn('Draft auto-save notice:', err);
+      }
+    },
+    [testId, resultId, accountId]
+  );
+
+  const handleSelectOption = (questionId: string, optionIdOrContent: string) => {
+    const updated = { ...userAnswers, [questionId]: optionIdOrContent };
+    setUserAnswers(updated);
+
+    // Debounce save answers to backend
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = setTimeout(() => {
+      saveDraftAnswers(updated);
+    }, 1000);
+  };
+
+  const toggleFlagQuestion = (questionId: string) => {
+    setFlaggedQuestions((prev) => ({
+      ...prev,
+      [questionId]: !prev[questionId],
+    }));
+  };
+
+  if (loading) {
     return (
-      <div className="fixed inset-0 bg-white flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white">
         <LoadingSpinner size="lg" />
-        <p className="text-sm text-slate-500 font-medium">Entering test session...</p>
+        <p className="mt-4 text-sm font-semibold text-slate-300">Đang khởi tạo đề thi và kết nối phòng thi...</p>
       </div>
     );
   }
 
-  if (errorMessage || !testAttempt) {
+  if (error || !attempt) {
     return (
-      <div className="fixed inset-0 bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 mb-4">
-          <AlertTriangle className="w-8 h-8" />
+      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-4">
+        <div className="max-w-md w-full bg-slate-800 border border-slate-700 rounded-3xl p-8 text-center shadow-2xl">
+          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-xl font-bold mb-2">Không thể tiếp tục phiên thi</h2>
+          <p className="text-sm text-slate-400 mb-6">{error || 'Bài thi đã hoàn thành hoặc hết thời gian làm bài.'}</p>
+          <Button variant="primary" className="w-full justify-center" onClick={() => navigate('/tests')}>
+            Quay về danh sách bài thi
+          </Button>
         </div>
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Test Session Error</h2>
-        <p className="text-slate-600 max-w-md mb-6">{errorMessage ?? 'Test attempt session not found.'}</p>
-        <button
-          onClick={() => navigate(`/tests/${testId}`)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" /> Return to Test Overview
-        </button>
       </div>
     );
   }
 
-  const sortedQuestions = [...testAttempt.userAnswers].sort((a, b) => a.orderIndex - b.orderIndex);
-  const currentQuestion = sortedQuestions[currentQuestionIndex] || sortedQuestions[0];
-  const totalAnsweredCount = Object.values(userAnswersMap).filter(answer => answer.trim() !== '').length;
+  const questions: QuestionForAttemptResponse[] = attempt.userAnswers || [];
+  const currentQuestion = questions[currentIndex];
+  const totalQuestions = questions.length;
+  const answeredCount = Object.keys(userAnswers).length;
+
+  // Format countdown string
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   return (
-    <div className="fixed inset-0 bg-slate-100 flex flex-col z-50">
-      {/* Session Top Bar */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between flex-shrink-0 shadow-xs">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-lg text-xs tracking-wider uppercase">
-            Test Attempt
-          </span>
-          <h1 className="font-semibold text-slate-900 truncate max-w-md">{testAttempt.title}</h1>
+    <div className="min-h-screen flex flex-col bg-slate-900 text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+      {/* Exam Header */}
+      <header className="sticky top-0 z-40 bg-slate-800/90 backdrop-blur-md border-b border-slate-700/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 flex items-center justify-center font-black">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-base sm:text-lg font-bold text-white truncate max-w-[200px] sm:max-w-md">
+              {attempt.title}
+            </h1>
+            <p className="text-[11px] text-slate-400">
+              Đã trả lời: <span className="text-indigo-400 font-bold">{answeredCount}</span>/{totalQuestions} câu
+            </p>
+          </div>
         </div>
 
-        <div className={`flex items-center gap-2 font-mono text-base sm:text-lg font-bold px-3.5 py-1.5 rounded-xl border ${
-          isExpiringSoon
-            ? 'text-rose-600 border-rose-200 bg-rose-50 animate-pulse'
-            : 'text-slate-700 border-slate-200 bg-slate-50'
-        }`}>
-          <Clock className={`w-4 h-4 ${isExpiringSoon ? 'text-rose-600' : 'text-slate-500'}`} />
-          {String(displayMinutes).padStart(2, '0')}:{String(displaySeconds).padStart(2, '0')}
-        </div>
-
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => setIsSubmitModalOpen(true)}
-          disabled={isSubmitting}
-        >
-          <Send className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Submit Test</span>
-        </Button>
-      </header>
-
-      {/* Main Body */}
-      <div className="flex-1 overflow-hidden flex">
-        {/* Question Palette Sidebar */}
-        <aside className="w-64 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0 p-5 hidden md:block">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Questions</span>
-            <span className="text-xs font-semibold text-indigo-600">
-              {totalAnsweredCount}/{sortedQuestions.length} completed
-            </span>
+        {/* Timer & Submit button */}
+        <div className="flex items-center gap-4">
+          <div
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl border font-mono font-bold text-sm sm:text-base ${
+              timeLeft !== null && timeLeft <= 300
+                ? 'bg-red-500/10 border-red-500/30 text-red-400 animate-pulse'
+                : 'bg-slate-700/60 border-slate-600 text-amber-300'
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>{timeLeft !== null ? formatTime(timeLeft) : '--:--'}</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
-            {sortedQuestions.map((question, questionIndex) => {
-              const isAnswered = (userAnswersMap[question.questionId] ?? '').trim() !== '';
-              const isCurrent = questionIndex === currentQuestionIndex;
-              return (
+          <button
+            type="button"
+            onClick={() => setConfirmSubmitOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/20 transition-all cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            <span>Nộp bài</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Exam Room Layout */}
+      <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 gap-6">
+        {/* Left Column: Active Question Workspace */}
+        <div className="flex-1 flex flex-col justify-between bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 sm:p-8 backdrop-blur-md">
+          {currentQuestion ? (
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-slate-700/80 mb-6">
+                <span className="text-sm font-bold text-indigo-400 uppercase tracking-wider">
+                  Câu hỏi {currentIndex + 1} / {totalQuestions}
+                </span>
+
                 <button
-                  key={question.questionId}
-                  onClick={() => setCurrentQuestionIndex(questionIndex)}
-                  className={`h-9 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                    isCurrent
-                      ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-200'
-                      : isAnswered
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  type="button"
+                  onClick={() => toggleFlagQuestion(currentQuestion.questionId)}
+                  className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+                    flaggedQuestions[currentQuestion.questionId]
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                      : 'bg-slate-700/50 text-slate-400 border-slate-600 hover:text-slate-200'
                   }`}
                 >
-                  {questionIndex + 1}
+                  <Bookmark className="w-3.5 h-3.5 fill-current" />
+                  <span>{flaggedQuestions[currentQuestion.questionId] ? 'Đã đánh dấu xem lại' : 'Đánh dấu câu này'}</span>
+                </button>
+              </div>
+
+              {/* Question Content */}
+              <div className="text-base sm:text-lg font-medium text-slate-100 leading-relaxed mb-8">
+                {currentQuestion.questionContent}
+              </div>
+
+              {/* Multiple Choice Options (No correct answer displayed!) */}
+              <div className="space-y-3.5">
+                {currentQuestion.options?.map((opt, optIdx) => {
+                  const isSelected = userAnswers[currentQuestion.questionId] === opt.id;
+                  const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+
+                  return (
+                    <div
+                      key={opt.id}
+                      onClick={() => handleSelectOption(currentQuestion.questionId, opt.id)}
+                      className={`p-4 rounded-2xl border transition-all duration-200 flex items-center gap-4 cursor-pointer group ${
+                        isSelected
+                          ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md'
+                          : 'bg-slate-700/40 border-slate-700/80 text-slate-200 hover:bg-slate-700/70 hover:border-slate-600'
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-600/50 text-slate-300 group-hover:bg-slate-600'
+                        }`}
+                      >
+                        {letter}
+                      </div>
+                      <span className="text-sm sm:text-base font-medium flex-1">{opt.optionContent}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12 text-slate-400">Không có câu hỏi trong đề này.</div>
+          )}
+
+          {/* Bottom Question Stepper Controls */}
+          <div className="mt-8 pt-6 border-t border-slate-700/80 flex items-center justify-between">
+            <button
+              type="button"
+              disabled={currentIndex === 0}
+              onClick={() => setCurrentIndex((idx) => Math.max(0, idx - 1))}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-sm font-semibold hover:bg-slate-700/80 disabled:opacity-40 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" /> Câu trước
+            </button>
+
+            <button
+              type="button"
+              disabled={currentIndex >= totalQuestions - 1}
+              onClick={() => setCurrentIndex((idx) => Math.min(totalQuestions - 1, idx + 1))}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 text-sm font-semibold hover:bg-slate-700/80 disabled:opacity-40 cursor-pointer"
+            >
+              Câu tiếp theo <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column: Question Navigator Palette */}
+        <div className="lg:w-80 bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 backdrop-blur-md flex flex-col">
+          <div className="mb-4">
+            <h3 className="text-base font-bold text-white">Danh sách câu hỏi</h3>
+            <p className="text-xs text-slate-400 mt-0.5">Bấm vào số để chuyển nhanh tới câu hỏi</p>
+          </div>
+
+          {/* Indicators Legend */}
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 pb-4 border-b border-slate-700/80 mb-4">
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-md bg-indigo-600 block" />
+              <span>Đã làm</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-md bg-slate-700 border border-slate-600 block" />
+              <span>Chưa làm</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-md bg-amber-500 block" />
+              <span>Đánh dấu</span>
+            </div>
+          </div>
+
+          {/* Grid buttons */}
+          <div className="grid grid-cols-5 gap-2.5 overflow-y-auto max-h-[350px] pr-1">
+            {questions.map((q, idx) => {
+              const isAnswered = !!userAnswers[q.questionId];
+              const isCurrent = idx === currentIndex;
+              const isFlagged = !!flaggedQuestions[q.questionId];
+
+              let bgClasses = 'bg-slate-700/60 text-slate-300 border-slate-700';
+              if (isCurrent) {
+                bgClasses = 'ring-2 ring-indigo-400 bg-indigo-600 text-white font-black';
+              } else if (isFlagged) {
+                bgClasses = 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold';
+              } else if (isAnswered) {
+                bgClasses = 'bg-indigo-600 text-white font-bold';
+              }
+
+              return (
+                <button
+                  key={q.questionId}
+                  type="button"
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`h-10 rounded-xl border flex items-center justify-center text-xs transition-all cursor-pointer ${bgClasses}`}
+                >
+                  {idx + 1}
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-8 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-md bg-indigo-600 inline-block" /> Current Question
+          {/* Progress Box */}
+          <div className="mt-auto pt-6 border-t border-slate-700/80">
+            <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Tiến độ bài thi</span>
+              <span className="font-bold text-white">
+                {Math.round((answeredCount / (totalQuestions || 1)) * 100)}%
+              </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-md bg-emerald-100 border border-emerald-300 inline-block" /> Answered
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-md bg-slate-100 inline-block" /> Unanswered
-            </div>
-          </div>
-        </aside>
-
-        {/* Question Viewport */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8">
-          <div className="max-w-3xl mx-auto">
-            {/* Mobile indicator */}
-            <div className="md:hidden flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 mb-4 text-xs font-medium text-slate-600">
-              <span>Question {currentQuestionIndex + 1} of {sortedQuestions.length}</span>
-              <span className="text-indigo-600 font-semibold">{totalAnsweredCount} answered</span>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Question {currentQuestionIndex + 1} of {sortedQuestions.length}
-                </span>
-                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                  {currentQuestion.questionType.replace(/_/g, ' ')}
-                </span>
-              </div>
-
-              <p className="text-base sm:text-lg text-slate-900 font-medium mb-6 leading-relaxed">
-                {currentQuestion.questionContent}
-              </p>
-
-              <QuestionItemRenderer
-                question={currentQuestion}
-                savedAnswer={userAnswersMap[currentQuestion.questionId] ?? ''}
-                onSelectAnswer={handleSelectAnswer}
+            <div className="w-full h-2 rounded-full bg-slate-700 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-teal-400 rounded-full transition-all duration-300"
+                style={{ width: `${(answeredCount / (totalQuestions || 1)) * 100}%` }}
               />
-            </div>
-
-            {/* Stepper Navigation */}
-            <div className="flex justify-between items-center mt-6">
-              <button
-                onClick={() => setCurrentQuestionIndex(index => Math.max(0, index - 1))}
-                disabled={currentQuestionIndex === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                <ChevronLeft className="w-4 h-4" /> Previous
-              </button>
-
-              <div className="text-xs text-slate-400 font-medium">
-                Autosaved to server
-              </div>
-
-              <button
-                onClick={() => setCurrentQuestionIndex(index => Math.min(sortedQuestions.length - 1, index + 1))}
-                disabled={currentQuestionIndex === sortedQuestions.length - 1}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                Next <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </main>
-      </div>
-
-      {/* Confirmation Modal */}
-      {isSubmitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => !isSubmitting && setIsSubmitModalOpen(false)} />
-          <div className="relative bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-sm w-full text-center z-10">
-            <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 mx-auto mb-4">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Submit Your Test?</h3>
-            <p className="text-slate-600 text-sm mb-3">
-              You have completed <strong>{totalAnsweredCount}</strong> of <strong>{sortedQuestions.length}</strong> questions.
-            </p>
-            {totalAnsweredCount < sortedQuestions.length && (
-              <p className="text-amber-700 bg-amber-50 p-2.5 rounded-xl text-xs font-medium mb-4 border border-amber-200">
-                Notice: {sortedQuestions.length - totalAnsweredCount} unanswered question(s) will be scored as incorrect.
-              </p>
-            )}
-            <div className="flex gap-3 mt-6">
-              <button
-                onClick={() => setIsSubmitModalOpen(false)}
-                disabled={isSubmitting}
-                className="flex-1 px-4 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-medium text-sm hover:bg-slate-200 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                Continue
-              </button>
-              <Button
-                onClick={handleSubmitAttempt}
-                isLoading={isSubmitting}
-                className="flex-1 justify-center"
-              >
-                Submit Now
-              </Button>
             </div>
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Confirmation Submit Modal */}
+      <ConfirmationModal
+        isOpen={confirmSubmitOpen}
+        onClose={() => setConfirmSubmitOpen(false)}
+        onConfirm={handleSubmitTest}
+        isLoading={isSubmitting}
+        title="Xác nhận nộp bài thi"
+        message={`Bạn đã hoàn thành ${answeredCount}/${totalQuestions} câu hỏi. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`}
+        confirmText="Nộp bài ngay"
+        cancelText="Tiếp tục làm bài"
+        type="warning"
+      />
     </div>
   );
 }

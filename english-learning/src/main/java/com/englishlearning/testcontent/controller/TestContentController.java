@@ -20,7 +20,7 @@ public class TestContentController {
         this.testContentService = testContentService;
     }
 
-    @PostMapping("/tests/contents/{testId}")
+    @PostMapping("/tests/{testId}/contents")
     public ResponseEntity<TestContentResponse> addContentToTest(@PathVariable("testId") UUID testId, @RequestBody TestContentCreateRequest request) {
         return ResponseEntity.ok(testContentService.addContentToTest(testId,request));
     }
@@ -36,7 +36,7 @@ public class TestContentController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/tests/contents/{testId}")
+    @GetMapping("/tests/{testId}/contents")
     public ResponseEntity<List<TestContentResponse>> getContentsByTestId (@PathVariable("testId") UUID testId) {
         return ResponseEntity.ok(testContentService.getContentsByTestId(testId));
     }

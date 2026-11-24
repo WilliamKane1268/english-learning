@@ -58,8 +58,59 @@ export interface TestContentResponse {
   passageContent: string | null;
 }
 
+export interface TestContentCreateRequest {
+  title: string;
+  orderIndex: number;
+  questionType?: QuestionType;
+  mediaUrl?: string;
+  passageContent?: string;
+}
+
+export interface TestContentUpdateRequest {
+  title: string;
+  orderIndex: number;
+  questionType?: QuestionType;
+  mediaUrl?: string;
+  passageContent?: string;
+}
+
+export interface QuestionResponseWithoutAnswer {
+  id: string;
+  questionContent: string;
+  orderIndex: number;
+}
+
+export interface QuestionResponseWithAnswer {
+  id: string;
+  questionContent: string;
+  correctAnswer: string;
+  orderIndex: number;
+}
+
+export interface QuestionCreateRequest {
+  questionContent: string;
+  correctAnswer: string;
+  orderIndex: number;
+}
+
+export interface QuestionUpdateRequest {
+  questionContent: string;
+  correctAnswer: string;
+  orderIndex: number;
+}
+
 export interface QuestionOptionResponse {
   id: string;
+  optionContent: string;
+  orderIndex: number;
+}
+
+export interface QuestionOptionCreateRequest {
+  optionContent: string;
+  orderIndex: number;
+}
+
+export interface QuestionOptionUpdateRequest {
   optionContent: string;
   orderIndex: number;
 }

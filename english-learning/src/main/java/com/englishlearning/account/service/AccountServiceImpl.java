@@ -11,10 +11,9 @@ import com.englishlearning.common.enums.Role;
 import com.englishlearning.common.enums.SubscriptionPlan;
 import com.englishlearning.common.exception.BadRequestException;
 import com.englishlearning.common.exception.ResourceNotFoundException;
+import com.englishlearning.security.jwt.RefreshTokenService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,17 +22,16 @@ import java.util.UUID;
 
 @Service
 @Transactional
-// Quản lý transaction cho các thao tác database
-@EnableMethodSecurity
-// Quản lý quyền truy cập các method
 public class AccountServiceImpl implements AccountService{
 
-    private AccountRepository accountRepository;
-    private AccountMapper accountMapper;
+    private final AccountRepository accountRepository;
+    private final AccountMapper accountMapper;
+    private final RefreshTokenService refreshTokenService;
 
-    public AccountServiceImpl(AccountRepository accountRepository, AccountMapper accountMapper){
+    public AccountServiceImpl(AccountRepository accountRepository, AccountMapper accountMapper, RefreshTokenService refreshTokenService){
         this.accountRepository = accountRepository;
         this.accountMapper = accountMapper;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Override
@@ -87,6 +85,7 @@ public class AccountServiceImpl implements AccountService{
         if (account.getRole() == Role.ADMIN){
             throw new BadRequestException("Cannot ban admin account");
         } else account.setStatus(AccountStatus.BANNED);
+        refreshTokenService.revokeAllRefreshTokens(id);
     }
 
     @Override

@@ -1,233 +1,298 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, Filter, Clock, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
 import type { TestSummaryResponse, SkillType, TestLevel, AccessLevel } from '@/types/test';
-import type { PageResponse } from '@/types/common';
+import {
+  Search,
+  Clock,
+  Sparkles,
+  ArrowRight,
+  Filter,
+  Layers,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import EmptyState from '@/components/common/EmptyState';
 
-const SKILL_TYPES: SkillType[] = ['LISTENING', 'READING', 'SPEAKING', 'WRITING'];
-const TEST_LEVELS: TestLevel[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const ACCESS_LEVELS: AccessLevel[] = ['FREE', 'VIP'];
+const SKILLS: { label: string; value: SkillType | 'ALL' }[] = [
+  { label: 'Tất cả kỹ năng', value: 'ALL' },
+  { label: 'Listening', value: 'LISTENING' },
+  { label: 'Reading', value: 'READING' },
+  { label: 'Writing', value: 'WRITING' },
+  { label: 'Speaking', value: 'SPEAKING' },
+];
 
-const skillColors: Record<SkillType, string> = {
-  LISTENING: 'bg-blue-50 text-blue-700',
-  READING: 'bg-green-50 text-green-700',
-  SPEAKING: 'bg-purple-50 text-purple-700',
-  WRITING: 'bg-orange-50 text-orange-700',
-};
-
-const levelColors: Record<string, string> = {
-  BEGINNER: 'bg-emerald-50 text-emerald-700',
-  INTERMEDIATE: 'bg-amber-50 text-amber-700',
-  ADVANCED: 'bg-rose-50 text-rose-700',
-  A1: 'bg-teal-50 text-teal-700',
-  A2: 'bg-teal-50 text-teal-700',
-  B1: 'bg-sky-50 text-sky-700',
-  B2: 'bg-sky-50 text-sky-700',
-  C1: 'bg-violet-50 text-violet-700',
-  C2: 'bg-violet-50 text-violet-700',
-};
-
-function TestSummaryCard({ testSummary }: { testSummary: TestSummaryResponse }) {
-  return (
-    <Link
-      to={`/tests/${testSummary.id}`}
-      className="group bg-white rounded-2xl border border-slate-200 p-6 hover:shadow-md hover:border-indigo-300 transition-all"
-    >
-      <div className="flex items-start justify-between mb-3">
-        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${skillColors[testSummary.skillType]}`}>
-          {testSummary.skillType}
-        </span>
-        {testSummary.accessLevel === 'VIP' && (
-          <span className="flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-            <Lock className="w-3 h-3" /> VIP
-          </span>
-        )}
-      </div>
-      <h3 className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors mt-2 mb-3 line-clamp-2">
-        {testSummary.title}
-      </h3>
-      <div className="flex items-center gap-3 text-sm text-slate-500">
-        <span className="flex items-center gap-1">
-          <Clock className="w-4 h-4" />
-          {testSummary.durationMinutes} min
-        </span>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${levelColors[testSummary.testLevel] ?? 'bg-slate-100 text-slate-600'}`}>
-          {testSummary.testLevel}
-        </span>
-      </div>
-    </Link>
-  );
-}
+const LEVELS: { label: string; value: TestLevel | 'ALL' }[] = [
+  { label: 'Tất cả trình độ', value: 'ALL' },
+  { label: 'Beginner', value: 'BEGINNER' },
+  { label: 'Intermediate', value: 'INTERMEDIATE' },
+  { label: 'Advanced', value: 'ADVANCED' },
+  { label: 'A1', value: 'A1' },
+  { label: 'A2', value: 'A2' },
+  { label: 'B1', value: 'B1' },
+  { label: 'B2', value: 'B2' },
+  { label: 'C1', value: 'C1' },
+  { label: 'C2', value: 'C2' },
+];
 
 export default function TestsPage() {
-  const [testSummaryPage, setTestSummaryPage] = useState<PageResponse<TestSummaryResponse> | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
-  const [selectedSkillType, setSelectedSkillType] = useState<SkillType | ''>('');
-  const [selectedTestLevel, setSelectedTestLevel] = useState<TestLevel | ''>('');
-  const [selectedAccessLevel, setSelectedAccessLevel] = useState<AccessLevel | ''>('');
+  const navigate = useNavigate();
+
+  const [tests, setTests] = useState<TestSummaryResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filters state
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [selectedSkill, setSelectedSkill] = useState<SkillType | 'ALL'>('ALL');
+  const [selectedLevel, setSelectedLevel] = useState<TestLevel | 'ALL'>('ALL');
+  const [selectedAccess, setSelectedAccess] = useState<AccessLevel | 'ALL'>('ALL');
+
+  // Pagination
   const [currentPage, setCurrentPage] = useState(0);
-
-  // Debounce search keyword
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedKeyword(keyword), 400);
-    return () => clearTimeout(timer);
-  }, [keyword]);
-
-  // Reset page index when filters change
-  useEffect(() => {
-    setCurrentPage(0);
-  }, [debouncedKeyword, selectedSkillType, selectedTestLevel, selectedAccessLevel]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const pageSize = 9;
 
   const loadTests = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
     try {
-      let pageResponse: PageResponse<TestSummaryResponse>;
-      if (selectedSkillType || selectedTestLevel || selectedAccessLevel || debouncedKeyword) {
-        pageResponse = await testApi.filterTests(
+      setLoading(true);
+      setError(null);
+
+      let response;
+      if (searchKeyword.trim()) {
+        response = await testApi.searchTests(searchKeyword.trim(), currentPage, pageSize);
+      } else if (selectedSkill !== 'ALL' || selectedLevel !== 'ALL' || selectedAccess !== 'ALL') {
+        response = await testApi.filterTests(
           {
-            skillType: selectedSkillType || undefined,
-            testLevel: selectedTestLevel || undefined,
-            accessLevel: selectedAccessLevel || undefined,
-            keyword: debouncedKeyword || undefined,
+            skillType: selectedSkill === 'ALL' ? undefined : selectedSkill,
+            testLevel: selectedLevel === 'ALL' ? undefined : selectedLevel,
+            accessLevel: selectedAccess === 'ALL' ? undefined : selectedAccess,
           },
-          currentPage
+          currentPage,
+          pageSize
         );
       } else {
-        pageResponse = await testApi.getAllTests(currentPage);
+        response = await testApi.getAllTests(currentPage, pageSize);
       }
-      setTestSummaryPage(pageResponse);
-    } catch {
-      setErrorMessage('Failed to load practice tests. Please try again.');
+
+      setTests(response.content || []);
+      setTotalPages(response.totalPages || 0);
+      setTotalElements(response.totalElements || 0);
+    } catch (err: unknown) {
+      console.error('Failed to load tests:', err);
+      const apiErr = err as { message?: string };
+      setError(apiErr?.message || 'Không thể tải danh sách bài kiểm tra. Vui lòng thử lại.');
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  }, [debouncedKeyword, selectedSkillType, selectedTestLevel, selectedAccessLevel, currentPage]);
+  }, [searchKeyword, selectedSkill, selectedLevel, selectedAccess, currentPage]);
 
   useEffect(() => {
     loadTests();
   }, [loadTests]);
 
-  const hasActiveFilters = Boolean(selectedSkillType || selectedTestLevel || selectedAccessLevel || debouncedKeyword);
-
-  const handleClearFilters = () => {
-    setKeyword('');
-    setSelectedSkillType('');
-    setSelectedTestLevel('');
-    setSelectedAccessLevel('');
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     setCurrentPage(0);
+    loadTests();
   };
 
+  const skillBadgeColors: Record<SkillType, string> = useMemo(() => ({
+    LISTENING: 'bg-blue-50 text-blue-700 border-blue-200',
+    READING: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    WRITING: 'bg-amber-50 text-amber-700 border-amber-200',
+    SPEAKING: 'bg-purple-50 text-purple-700 border-purple-200',
+  }), []);
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Practice Tests</h1>
-        <p className="text-slate-500 mt-1">Sharpen your English skills with standard assessment tests.</p>
+    <div className="space-y-8 animate-in fade-in duration-300">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Thư viện bài kiểm tra</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Luyện tập đầy đủ 4 kỹ năng tiếng Anh với các đề thi chuẩn hóa thời gian thực.
+        </p>
       </div>
 
-      {/* Search & Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-8 shadow-xs">
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      {/* Search & Filter Toolbar */}
+      <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        {/* Search bar */}
+        <form onSubmit={handleSearchSubmit} className="flex gap-3">
+          <div className="relative flex-1">
+            <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search tests by title or content..."
-              value={keyword}
-              onChange={event => setKeyword(event.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Tìm kiếm bài thi theo tiêu đề..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm font-medium transition-all"
             />
           </div>
-          <select
-            value={selectedSkillType}
-            onChange={event => setSelectedSkillType(event.target.value as SkillType | '')}
-            className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          <button
+            type="submit"
+            className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
           >
-            <option value="">All Skills</option>
-            {SKILL_TYPES.map(skill => (
-              <option key={skill} value={skill}>{skill}</option>
+            Tìm kiếm
+          </button>
+        </form>
+
+        {/* Filter Badges */}
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase tracking-wider mr-2">
+            <Filter className="w-3.5 h-3.5" /> Bộ lọc:
+          </div>
+
+          {/* Skill Filter */}
+          <select
+            value={selectedSkill}
+            onChange={(e) => {
+              setSelectedSkill(e.target.value as SkillType | 'ALL');
+              setCurrentPage(0);
+            }}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-hidden focus:border-indigo-500 text-xs cursor-pointer"
+          >
+            {SKILLS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
             ))}
           </select>
+
+          {/* Level Filter */}
           <select
-            value={selectedTestLevel}
-            onChange={event => setSelectedTestLevel(event.target.value as TestLevel | '')}
-            className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            value={selectedLevel}
+            onChange={(e) => {
+              setSelectedLevel(e.target.value as TestLevel | 'ALL');
+              setCurrentPage(0);
+            }}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-hidden focus:border-indigo-500 text-xs cursor-pointer"
           >
-            <option value="">All Levels</option>
-            {TEST_LEVELS.map(level => (
-              <option key={level} value={level}>{level}</option>
+            {LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+              </option>
             ))}
           </select>
+
+          {/* Access Filter */}
           <select
-            value={selectedAccessLevel}
-            onChange={event => setSelectedAccessLevel(event.target.value as AccessLevel | '')}
-            className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            value={selectedAccess}
+            onChange={(e) => {
+              setSelectedAccess(e.target.value as AccessLevel | 'ALL');
+              setCurrentPage(0);
+            }}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-hidden focus:border-indigo-500 text-xs cursor-pointer"
           >
-            <option value="">All Access</option>
-            {ACCESS_LEVELS.map(access => (
-              <option key={access} value={access}>{access}</option>
-            ))}
+            <option value="ALL">Tất cả gói truy cập</option>
+            <option value="FREE">Miễn phí (FREE)</option>
+            <option value="VIP">Dành cho VIP</option>
           </select>
-          {hasActiveFilters && (
-            <button
-              onClick={handleClearFilters}
-              className="px-4 py-2.5 text-sm text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
-            >
-              Clear filters
-            </button>
-          )}
+
+          <span className="ml-auto text-slate-400 font-medium">
+            Tìm thấy <strong className="text-slate-800">{totalElements}</strong> bài kiểm tra
+          </span>
         </div>
       </div>
 
-      {/* Results */}
-      {isLoading ? (
-        <div className="py-20"><LoadingSpinner size="lg" /></div>
-      ) : errorMessage ? (
-        <div className="text-center py-20 text-rose-600 font-medium">{errorMessage}</div>
-      ) : !testSummaryPage || testSummaryPage.content.length === 0 ? (
+      {/* Content State */}
+      {loading ? (
+        <div className="min-h-[40vh] flex flex-col items-center justify-center">
+          <LoadingSpinner size="lg" />
+          <p className="mt-4 text-sm font-semibold text-slate-500">Đang tải danh sách bài thi...</p>
+        </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-700 text-sm">
+          {error}
+        </div>
+      ) : tests.length === 0 ? (
         <EmptyState
-          title="No tests found"
-          description="Try adjusting your search criteria or removing active filters."
-          icon={<Filter className="w-12 h-12 text-slate-300" />}
+          title="Không tìm thấy bài thi phù hợp"
+          description="Hãy thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt các bộ lọc kỹ năng, cấp độ."
+          actionText="Đặt lại bộ lọc"
+          onAction={() => {
+            setSearchKeyword('');
+            setSelectedSkill('ALL');
+            setSelectedLevel('ALL');
+            setSelectedAccess('ALL');
+            setCurrentPage(0);
+          }}
         />
       ) : (
         <>
-          <div className="text-sm text-slate-500 mb-4 font-medium">
-            Showing {testSummaryPage.content.length} of {testSummaryPage.totalElements} tests
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {testSummaryPage.content.map(testSummary => (
-              <TestSummaryCard key={testSummary.id} testSummary={testSummary} />
+          {/* Tests Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {tests.map((test) => (
+              <div
+                key={test.id}
+                onClick={() => navigate(`/tests/${test.id}`)}
+                className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs hover:shadow-xl hover:border-indigo-300 transition-all duration-200 flex flex-col justify-between cursor-pointer group transform hover:-translate-y-1"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span
+                      className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
+                        skillBadgeColors[test.skillType] || 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {test.skillType}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                        {test.testLevel}
+                      </span>
+                      {test.accessLevel === 'VIP' && (
+                        <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
+                          <Sparkles className="w-3 h-3 text-amber-500" /> VIP
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2">
+                    {test.title}
+                  </h3>
+
+                  <div className="mt-4 flex items-center gap-4 text-xs font-medium text-slate-500">
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-slate-400" />
+                      <span>{test.durationMinutes} phút</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Layers className="w-4 h-4 text-slate-400" />
+                      <span>Trắc nghiệm tiêu chuẩn</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-bold text-indigo-600 group-hover:underline">Xem chi tiết</span>
+                  <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-indigo-600 group-hover:text-white text-slate-600 flex items-center justify-center transition-colors">
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
 
           {/* Pagination */}
-          {testSummaryPage.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 mt-10">
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-6">
               <button
-                onClick={() => setCurrentPage(prevPage => Math.max(0, prevPage - 1))}
-                disabled={testSummaryPage.first}
-                className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                title="Previous page"
+                disabled={currentPage === 0}
+                onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
+                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                Trang trước
               </button>
-              <span className="text-sm font-medium text-slate-600">
-                Page {testSummaryPage.number + 1} of {testSummaryPage.totalPages}
+              <span className="px-4 py-2 text-xs font-bold text-slate-600">
+                Trang {currentPage + 1} / {totalPages}
               </span>
               <button
-                onClick={() => setCurrentPage(prevPage => prevPage + 1)}
-                disabled={testSummaryPage.last}
-                className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                title="Next page"
+                disabled={currentPage >= totalPages - 1}
+                onClick={() => setCurrentPage((p) => p + 1)}
+                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4" />
+                Trang sau
               </button>
             </div>
           )}

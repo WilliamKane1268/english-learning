@@ -1,56 +1,98 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { AccountResponse } from '@/types/account';
 import { accountApi } from '@/api/accountApi';
-
-const DEMO_ACCOUNT_ID = '00000000-0000-0000-0000-000000000001';
-const STORAGE_KEY = 'el_account_id';
+import { authApi } from '@/api/authApi';
+import { tokenStorage } from '@/api/client';
+import { parseJwt } from '@/utils/jwt';
 
 interface AuthContextValue {
   account: AccountResponse | null;
   accountId: string;
+  isAuthenticated: boolean;
+  isAdmin: boolean;
   isLoading: boolean;
+  loginWithGoogle: () => void;
+  handleOAuthCallback: (accessToken: string, refreshToken: string) => Promise<void>;
+  logout: () => Promise<void>;
   refreshAccount: () => Promise<void>;
-  switchAccount: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [accountId, setAccountId] = useState<string>(() => {
-    return localStorage.getItem(STORAGE_KEY) ?? DEMO_ACCOUNT_ID;
-  });
   const [account, setAccount] = useState<AccountResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchAccount = useCallback(async (id: string) => {
-    setIsLoading(true);
+  const fetchCurrentAccount = useCallback(async () => {
+    const token = tokenStorage.getAccessToken();
+    if (!token) {
+      setAccount(null);
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const data = await accountApi.getById(id);
-      setAccount(data);
-      localStorage.setItem(STORAGE_KEY, id);
-    } catch {
-      if (id !== DEMO_ACCOUNT_ID) {
-        setAccountId(DEMO_ACCOUNT_ID);
-      } else {
-        setAccount(null);
+      const payload = parseJwt(token);
+      const email = payload?.sub;
+      if (!email) {
+        throw new Error('Token does not contain email');
       }
+
+      const accData = await accountApi.getAccountByEmail(email);
+      setAccount(accData);
+    } catch (err) {
+      console.error('Failed to load user account:', err);
+      tokenStorage.clearTokens();
+      setAccount(null);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAccount(accountId);
-  }, [accountId, fetchAccount]);
+    fetchCurrentAccount();
+  }, [fetchCurrentAccount]);
 
-  const refreshAccount = useCallback(() => fetchAccount(accountId), [accountId, fetchAccount]);
-
-  const switchAccount = useCallback((id: string) => {
-    setAccountId(id);
+  const loginWithGoogle = useCallback(() => {
+    window.location.href = authApi.loginWithGoogleUrl;
   }, []);
 
+  const handleOAuthCallback = useCallback(async (accessToken: string, refreshToken: string) => {
+    tokenStorage.setTokens(accessToken, refreshToken);
+    setIsLoading(true);
+    await fetchCurrentAccount();
+  }, [fetchCurrentAccount]);
+
+  const logout = useCallback(async () => {
+    setIsLoading(true);
+    await authApi.logout();
+    setAccount(null);
+    setIsLoading(false);
+    window.location.href = '/login';
+  }, []);
+
+  const refreshAccount = useCallback(async () => {
+    await fetchCurrentAccount();
+  }, [fetchCurrentAccount]);
+
+  const accountId = account?.id || '';
+  const isAuthenticated = !!account && !!tokenStorage.getAccessToken();
+  const isAdmin = account?.role === 'ADMIN';
+
   return (
-    <AuthContext.Provider value={{ account, accountId, isLoading, refreshAccount, switchAccount }}>
+    <AuthContext.Provider
+      value={{
+        account,
+        accountId,
+        isAuthenticated,
+        isAdmin,
+        isLoading,
+        loginWithGoogle,
+        handleOAuthCallback,
+        logout,
+        refreshAccount,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -58,6 +100,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
   return ctx;
 }

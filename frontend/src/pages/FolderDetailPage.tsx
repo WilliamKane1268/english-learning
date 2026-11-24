@@ -1,449 +1,441 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, Trash2, Edit2, Play, Volume2, Sparkles, AlertCircle, BookOpen } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { vocabularyApi } from '@/api/vocabularyApi';
 import { useAuth } from '@/context/AuthContext';
-import type { FolderDetailResponse, FlashCardResponse, FlashCardCreateRequest, FlashCardUpdateRequest } from '@/types/vocabulary';
+import type { FolderDetailResponse, FlashCardResponse, FlashCardCreateRequest } from '@/types/vocabulary';
+import {
+  ArrowLeft,
+  Plus,
+  Search,
+  BrainCircuit,
+  Volume2,
+  Trash2,
+  Edit2,
+  Calendar,
+  Sparkles,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import Button from '@/components/common/Button';
 import EmptyState from '@/components/common/EmptyState';
 import Modal from '@/components/common/Modal';
-import Button from '@/components/common/Button';
+import ConfirmationModal from '@/components/common/ConfirmationModal';
 
 export default function FolderDetailPage() {
   const { folderId } = useParams<{ folderId: string }>();
   const { accountId } = useAuth();
+  const navigate = useNavigate();
 
-  const [folder, setFolder] = useState<FolderDetailResponse | null>(null);
+  const [folderDetail, setFolderDetail] = useState<FolderDetailResponse | null>(null);
   const [cards, setCards] = useState<FlashCardResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchWord, setSearchWord] = useState('');
 
-  // Search
-  const [searchQuery, setSearchQuery] = useState('');
+  // Create card modal
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [cardForm, setCardForm] = useState<FlashCardCreateRequest>({
+    word: '',
+    meaning: '',
+    example: '',
+    audioUrl: '',
+    imageUrl: '',
+  });
 
-  // Add Card Modal
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [word, setWord] = useState('');
-  const [meaning, setMeaning] = useState('');
-  const [example, setExample] = useState('');
-  const [audioUrl, setAudioUrl] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [savingCard, setSavingCard] = useState(false);
+  // Edit card modal
+  const [editCard, setEditCard] = useState<FlashCardResponse | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FlashCardResponse | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Edit Card Modal
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingCardId, setEditingCardId] = useState<string | null>(null);
-
-  const loadFolder = useCallback(async () => {
+  const loadFolderDetail = useCallback(async () => {
     if (!folderId || !accountId) return;
-    setLoading(true);
-    setError(null);
+
     try {
-      const [folderData, cardsData] = await Promise.all([
+      setLoading(true);
+      setError(null);
+      const [detail, cardList] = await Promise.all([
         vocabularyApi.getFolderById(accountId, folderId),
         vocabularyApi.getCards(accountId, folderId),
       ]);
-      setFolder(folderData);
-      setCards(cardsData);
-    } catch {
-      setError('Failed to load vocabulary deck.');
+      setFolderDetail(detail);
+      setCards(cardList || []);
+    } catch (err: unknown) {
+      console.error('Failed to load folder detail:', err);
+      const apiErr = err as { message?: string };
+      setError(apiErr?.message || 'Không thể tải chi tiết folder từ vựng.');
     } finally {
       setLoading(false);
     }
   }, [folderId, accountId]);
 
   useEffect(() => {
-    loadFolder();
-  }, [loadFolder]);
-
-  const handleSearch = async (query: string) => {
-    setSearchQuery(query);
-    if (!folderId || !accountId) return;
-    try {
-      if (!query.trim()) {
-        const all = await vocabularyApi.getCards(accountId, folderId);
-        setCards(all);
-      } else {
-        const results = await vocabularyApi.searchCards(accountId, folderId, query.trim());
-        setCards(results);
-      }
-    } catch {
-      // fallback
-    }
-  };
+    loadFolderDetail();
+  }, [loadFolderDetail]);
 
   const handleCreateCard = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!folderId || !accountId || !word.trim() || !meaning.trim()) return;
-    setSavingCard(true);
-    try {
-      const req: FlashCardCreateRequest = {
-        word: word.trim(),
-        meaning: meaning.trim(),
-        example: example.trim() || undefined,
-        audioUrl: audioUrl.trim() || undefined,
-        imageUrl: imageUrl.trim() || undefined,
-      };
-      await vocabularyApi.createCard(accountId, folderId, req);
-      setWord('');
-      setMeaning('');
-      setExample('');
-      setAudioUrl('');
-      setImageUrl('');
-      setAddModalOpen(false);
-      await loadFolder();
-    } catch (err: any) {
-      alert(err?.message || 'Failed to add card');
-    } finally {
-      setSavingCard(false);
-    }
-  };
+    if (!folderId || !accountId || !cardForm.word.trim() || !cardForm.meaning.trim()) return;
 
-  const handleOpenEdit = (card: FlashCardResponse) => {
-    setEditingCardId(card.id);
-    setWord(card.word);
-    setMeaning(card.meaning);
-    setExample(card.example || '');
-    setAudioUrl(card.audioUrl || '');
-    setImageUrl(card.imageUrl || '');
-    setEditModalOpen(true);
+    try {
+      setIsSubmitting(true);
+      await vocabularyApi.createCard(accountId, folderId, {
+        word: cardForm.word.trim(),
+        meaning: cardForm.meaning.trim(),
+        example: cardForm.example?.trim() || undefined,
+        audioUrl: cardForm.audioUrl?.trim() || undefined,
+        imageUrl: cardForm.imageUrl?.trim() || undefined,
+      });
+
+      setCardForm({ word: '', meaning: '', example: '', audioUrl: '', imageUrl: '' });
+      setCreateModalOpen(false);
+      loadFolderDetail();
+    } catch (err: unknown) {
+      console.error('Failed to create flashcard:', err);
+      const apiErr = err as { message?: string };
+      alert(apiErr?.message || 'Không thể thêm thẻ từ vựng mới.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleUpdateCard = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!folderId || !accountId || !editingCardId || !word.trim() || !meaning.trim()) return;
-    setSavingCard(true);
+    if (!folderId || !accountId || !editCard) return;
+
     try {
-      const req: FlashCardUpdateRequest = {
-        word: word.trim(),
-        meaning: meaning.trim(),
-        example: example.trim() || undefined,
-        audioUrl: audioUrl.trim() || undefined,
-        imageUrl: imageUrl.trim() || undefined,
-      };
-      await vocabularyApi.updateCard(accountId, folderId, editingCardId, req);
-      setEditModalOpen(false);
-      setEditingCardId(null);
-      await loadFolder();
-    } catch (err: any) {
-      alert(err?.message || 'Failed to update card');
+      setIsSubmitting(true);
+      await vocabularyApi.updateCard(accountId, folderId, editCard.id, {
+        word: editCard.word.trim(),
+        meaning: editCard.meaning.trim(),
+        example: editCard.example?.trim() || undefined,
+        audioUrl: editCard.audioUrl?.trim() || undefined,
+        imageUrl: editCard.imageUrl?.trim() || undefined,
+      });
+
+      setEditCard(null);
+      loadFolderDetail();
+    } catch (err: unknown) {
+      console.error('Failed to update flashcard:', err);
+      const apiErr = err as { message?: string };
+      alert(apiErr?.message || 'Không thể cập nhật thẻ từ vựng.');
     } finally {
-      setSavingCard(false);
+      setIsSubmitting(false);
     }
   };
 
-  const handleDeleteCard = async (cardId: string) => {
-    if (!confirm('Are you sure you want to delete this flashcard?')) return;
-    if (!folderId || !accountId) return;
+  const handleDeleteCard = async () => {
+    if (!folderId || !accountId || !deleteTarget) return;
+
     try {
-      await vocabularyApi.deleteCard(accountId, folderId, cardId);
-      await loadFolder();
-    } catch (err: any) {
-      alert(err?.message || 'Failed to delete card');
+      setIsSubmitting(true);
+      await vocabularyApi.deleteCard(accountId, folderId, deleteTarget.id);
+      setDeleteTarget(null);
+      loadFolderDetail();
+    } catch (err: unknown) {
+      console.error('Failed to delete flashcard:', err);
+      const apiErr = err as { message?: string };
+      alert(apiErr?.message || 'Không thể xóa thẻ từ vựng.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const playAudio = (url: string) => {
-    const audio = new Audio(url);
-    audio.play().catch(() => {});
+  // Text-to-speech speaker
+  const playAudio = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
   };
+
+  const filteredCards = cards.filter((c) =>
+    c.word.toLowerCase().includes(searchWord.toLowerCase().trim()) ||
+    c.meaning.toLowerCase().includes(searchWord.toLowerCase().trim())
+  );
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center">
         <LoadingSpinner size="lg" />
+        <p className="mt-4 text-sm font-semibold text-slate-500">Đang tải danh sách thẻ từ vựng...</p>
       </div>
     );
   }
 
-  if (error || !folder) {
+  if (error || !folderDetail) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <p className="text-rose-600 text-lg mb-4">{error ?? 'Folder not found.'}</p>
-        <Link to="/vocabulary" className="text-indigo-600 font-medium hover:underline">
-          ← Back to Vocabulary
-        </Link>
+      <div className="max-w-md mx-auto py-12 text-center">
+        <h2 className="text-xl font-bold text-slate-900 mb-2">Không tìm thấy folder</h2>
+        <p className="text-sm text-slate-500 mb-6">{error || 'Folder này không tồn tại hoặc đã bị xóa.'}</p>
+        <Button variant="primary" onClick={() => navigate('/vocabulary')}>
+          <ArrowLeft className="w-4 h-4 mr-2" /> Quay lại danh mục Folder
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Top Breadcrumb */}
-      <Link
-        to="/vocabulary"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 font-medium"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to All Decks
-      </Link>
+    <div className="space-y-8 animate-in fade-in duration-300">
+      {/* Back button & Header */}
+      <div>
+        <button
+          onClick={() => navigate('/vocabulary')}
+          className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors mb-4 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Quay lại danh mục Folder
+        </button>
 
-      {/* Folder Header */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">
-            <BookOpen className="w-4 h-4" /> Deck Details
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                {folderDetail.folderName}
+              </h1>
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {cards.length} thẻ
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-500">
+              Quản lý và ôn tập các từ vựng thuộc chủ đề này.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{folder.folderName}</h1>
-          <p className="text-slate-500 text-sm mt-1">
-            {cards.length} {cards.length === 1 ? 'flashcard' : 'flashcards'} stored in this deck
-          </p>
-        </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          {folderId && (
-            <Link
-              to={`/vocabulary/study?folderId=${folderId}`}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-indigo-600 text-white font-medium px-5 py-2.5 rounded-xl hover:bg-indigo-700 transition-colors shadow-xs"
-            >
-              <Play className="w-4 h-4 fill-white" /> Start Practice
-            </Link>
-          )}
-          <Button onClick={() => setAddModalOpen(true)} variant="secondary">
-            <Plus className="w-4 h-4" /> Add Word
-          </Button>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="mb-6 relative max-w-md">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={e => handleSearch(e.target.value)}
-          placeholder="Search words in this deck..."
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
-        />
-      </div>
-
-      {/* Cards List */}
-      {cards.length === 0 ? (
-        <EmptyState
-          title={searchQuery ? 'No matching cards found' : 'No flashcards in this deck yet'}
-          description={searchQuery ? 'Try another keyword' : 'Add your first vocabulary word to start learning.'}
-          action={
-            !searchQuery && (
-              <Button onClick={() => setAddModalOpen(true)}>
-                <Plus className="w-4 h-4" /> Add Flashcard
+          <div className="flex items-center gap-3">
+            {cards.length > 0 && (
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/vocabulary/study?folderId=${folderId}`)}
+                className="border-indigo-200 text-indigo-700 bg-indigo-50/50 hover:bg-indigo-50"
+              >
+                <BrainCircuit className="w-4 h-4 mr-2 text-indigo-600" />
+                Ôn tập Folder này
               </Button>
-            )
+            )}
+            <Button variant="primary" onClick={() => setCreateModalOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" /> Thêm FlashCard
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Search Toolbar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="relative">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Tìm kiếm từ vựng hoặc nghĩa tiếng Việt..."
+            value={searchWord}
+            onChange={(e) => setSearchWord(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Cards List Grid */}
+      {filteredCards.length === 0 ? (
+        <EmptyState
+          title={searchWord ? 'Không tìm thấy từ vựng nào' : 'Chưa có thẻ từ vựng nào trong folder'}
+          description={
+            searchWord
+              ? 'Hãy thử tìm kiếm với từ khóa khác.'
+              : 'Bắt đầu thêm các từ vựng tiếng Anh kèm nghĩa và câu ví dụ để ghi nhớ hiệu quả.'
           }
+          actionText="Thêm từ vựng đầu tiên"
+          onAction={() => setCreateModalOpen(true)}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {cards.map(card => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCards.map((card) => (
             <div
               key={card.id}
-              className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:shadow-md transition-shadow relative group"
+              className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group"
             >
               <div>
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                    {card.word}
-                  </h3>
-                  <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100">
-                    {card.audioUrl && (
-                      <button
-                        onClick={() => playAudio(card.audioUrl!)}
-                        className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 cursor-pointer"
-                        title="Listen pronunciation"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                    )}
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-black text-slate-900 tracking-tight">{card.word}</h3>
                     <button
-                      onClick={() => handleOpenEdit(card)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
-                      title="Edit card"
+                      type="button"
+                      onClick={() => playAudio(card.word)}
+                      className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                      title="Phát âm"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => setEditCard(card)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      title="Chỉnh sửa từ"
+                    >
+                      <Edit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDeleteCard(card.id)}
+                      onClick={() => setDeleteTarget(card)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      title="Delete card"
+                      title="Xóa thẻ"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <p className="text-slate-700 text-sm font-medium mb-3 leading-relaxed">
-                  {card.meaning}
-                </p>
+                <p className="text-base font-semibold text-indigo-700 mb-3">{card.meaning}</p>
 
                 {card.example && (
-                  <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 italic border border-slate-100 mb-3">
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600 italic">
                     "{card.example}"
                   </div>
                 )}
               </div>
 
-              {/* SRS status badge */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                <span>Reviews: {card.reviewCount}</span>
-                <span>Interval: {card.intervalDays}d</span>
-                {card.nextReviewAt && (
-                  <span className="text-indigo-600 font-medium">
-                    Due {new Date(card.nextReviewAt).toLocaleDateString()}
-                  </span>
-                )}
+              {/* SRS Memory stats footer */}
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Ôn {card.reviewCount || 0} lần
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                  Khoảng cách: {card.intervalDays || 0} ngày
+                </span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Add Card Modal */}
+      {/* Add FlashCard Modal */}
       <Modal
-        isOpen={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
-        title="Add New Flashcard"
-        size="md"
+        isOpen={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        title="Thêm Thẻ Từ Vựng Mới"
       >
         <form onSubmit={handleCreateCard} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Word / Expression *
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Từ tiếng Anh (Word) *
             </label>
             <input
               type="text"
-              value={word}
-              onChange={e => setWord(e.target.value)}
-              placeholder="e.g., Ubiquitous"
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               required
-              autoFocus
+              placeholder="VD: Serendipity"
+              value={cardForm.word}
+              onChange={(e) => setCardForm({ ...cardForm, word: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Meaning / Definition *
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Nghĩa tiếng Việt *
             </label>
             <textarea
-              value={meaning}
-              onChange={e => setMeaning(e.target.value)}
-              placeholder="e.g., Present, appearing, or found everywhere."
-              rows={2}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               required
+              rows={2}
+              placeholder="VD: Sự tình cờ may mắn tìm thấy điều quý giá"
+              value={cardForm.meaning}
+              onChange={(e) => setCardForm({ ...cardForm, meaning: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Example Sentence (Optional)
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Câu ví dụ (Example)
             </label>
             <textarea
-              value={example}
-              onChange={e => setExample(e.target.value)}
-              placeholder="e.g., Smartphones have become ubiquitous in daily life."
               rows={2}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="VD: Finding this book was pure serendipity."
+              value={cardForm.example}
+              onChange={(e) => setCardForm({ ...cardForm, example: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-medium"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Audio URL (Optional)
-            </label>
-            <input
-              type="url"
-              value={audioUrl}
-              onChange={e => setAudioUrl(e.target.value)}
-              placeholder="https://example.com/audio/pronunciation.mp3"
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setAddModalOpen(false)}
-            >
-              Cancel
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+            <Button variant="outline" onClick={() => setCreateModalOpen(false)} disabled={isSubmitting}>
+              Hủy
             </Button>
-            <Button type="submit" isLoading={savingCard}>
-              Add Flashcard
+            <Button variant="primary" type="submit" isLoading={isSubmitting}>
+              Lưu từ vựng
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Edit Card Modal */}
+      {/* Edit FlashCard Modal */}
       <Modal
-        isOpen={editModalOpen}
-        onClose={() => setEditModalOpen(false)}
-        title="Edit Flashcard"
-        size="md"
+        isOpen={!!editCard}
+        onClose={() => setEditCard(null)}
+        title="Chỉnh sửa Thẻ Từ Vựng"
       >
-        <form onSubmit={handleUpdateCard} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Word / Expression *
-            </label>
-            <input
-              type="text"
-              value={word}
-              onChange={e => setWord(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
-          </div>
+        {editCard && (
+          <form onSubmit={handleUpdateCard} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Từ tiếng Anh (Word) *
+              </label>
+              <input
+                type="text"
+                required
+                value={editCard.word}
+                onChange={(e) => setEditCard({ ...editCard, word: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-semibold"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Meaning / Definition *
-            </label>
-            <textarea
-              value={meaning}
-              onChange={e => setMeaning(e.target.value)}
-              rows={2}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
-          </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Nghĩa tiếng Việt *
+              </label>
+              <textarea
+                required
+                rows={2}
+                value={editCard.meaning}
+                onChange={(e) => setEditCard({ ...editCard, meaning: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-medium"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Example Sentence (Optional)
-            </label>
-            <textarea
-              value={example}
-              onChange={e => setExample(e.target.value)}
-              rows={2}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Câu ví dụ (Example)
+              </label>
+              <textarea
+                rows={2}
+                value={editCard.example || ''}
+                onChange={(e) => setEditCard({ ...editCard, example: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 text-sm font-medium"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Audio URL (Optional)
-            </label>
-            <input
-              type="url"
-              value={audioUrl}
-              onChange={e => setAudioUrl(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setEditModalOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" isLoading={savingCard}>
-              Save Changes
-            </Button>
-          </div>
-        </form>
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <Button variant="outline" onClick={() => setEditCard(null)} disabled={isSubmitting}>
+                Hủy
+              </Button>
+              <Button variant="primary" type="submit" isLoading={isSubmitting}>
+                Cập nhật
+              </Button>
+            </div>
+          </form>
+        )}
       </Modal>
+
+      {/* Delete Confirmation */}
+      <ConfirmationModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteCard}
+        isLoading={isSubmitting}
+        title="Xóa Thẻ Từ Vựng"
+        message={`Bạn có chắc chắn muốn xóa từ "${deleteTarget?.word}" khỏi folder này không?`}
+        confirmText="Xóa vĩnh viễn"
+        type="danger"
+      />
     </div>
   );
 }

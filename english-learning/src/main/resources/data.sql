@@ -1,9 +1,6 @@
-
--- =====================================================
 -- ENGLISH LEARNING APPLICATION - H2 SEED DATA
 -- Original data preserved + additional realistic data.
 -- Insert order follows foreign-key dependencies.
--- =====================================================
 
 -- 1. ACCOUNT
 -- Keep original account and add 2 accounts.

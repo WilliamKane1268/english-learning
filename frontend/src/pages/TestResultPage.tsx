@@ -1,295 +1,258 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { CheckCircle2, XCircle, Minus, ArrowLeft, Trophy, RefreshCw, BarChart3, Clock } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { testResultApi } from '@/api/testResultApi';
 import { useAuth } from '@/context/AuthContext';
 import type { TestResultDetailResponse } from '@/types/testResult';
+import {
+  Trophy,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ArrowLeft,
+  RotateCcw,
+  Sparkles,
+  HelpCircle,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-
-function ScoreRingChart({ scoreValue, size = 120 }: { scoreValue: number | null; size?: number }) {
-  const displayScore = scoreValue ?? 0;
-  const maxScore = 10;
-  const percentage = Math.min(100, Math.max(0, (displayScore / maxScore) * 100));
-  const strokeWidth = 10;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
-  const strokeColor = displayScore >= 7 ? '#10b981' : displayScore >= 5 ? '#f59e0b' : '#ef4444';
-
-  return (
-    <div className="relative inline-flex items-center justify-center">
-      <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#f1f5f9"
-          strokeWidth={strokeWidth}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={strokeColor}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
-          strokeLinecap="round"
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-extrabold text-slate-900">{displayScore.toFixed(1)}</span>
-        <span className="text-xs font-semibold text-slate-400">/ 10</span>
-      </div>
-    </div>
-  );
-}
+import Button from '@/components/common/Button';
 
 export default function TestResultPage() {
   const { testId, resultId } = useParams<{ testId: string; resultId: string }>();
+  const navigate = useNavigate();
   const { accountId } = useAuth();
-  const [testResultDetail, setTestResultDetail] = useState<TestResultDetailResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [result, setResult] = useState<TestResultDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!testId || !resultId || !accountId) return;
-    testResultApi.getTestResultDetail(testId, resultId, accountId)
-      .then(setTestResultDetail)
-      .catch((error: any) => {
-        setErrorMessage(error?.message ?? 'Could not load detailed test results.');
-      })
-      .finally(() => setIsLoading(false));
+
+    let isMounted = true;
+    async function loadResult() {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await testResultApi.getTestResultDetail(testId!, resultId!, accountId);
+        if (isMounted) setResult(data);
+      } catch (err: unknown) {
+        console.error('Failed to load test result detail:', err);
+        const apiErr = err as { message?: string };
+        if (isMounted) setError(apiErr?.message || 'Không thể tải chi tiết kết quả bài thi.');
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    loadResult();
+    return () => {
+      isMounted = false;
+    };
   }, [testId, resultId, accountId]);
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center">
         <LoadingSpinner size="lg" />
-        <p className="text-sm text-slate-500 font-medium">Grading and loading score analysis...</p>
+        <p className="mt-4 text-sm font-semibold text-slate-500">Đang tổng hợp điểm số và phân tích kết quả...</p>
       </div>
     );
   }
 
-  if (errorMessage || !testResultDetail) {
+  if (error || !result) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <p className="text-rose-600 text-lg font-medium mb-4">{errorMessage ?? 'Result not found.'}</p>
-        <Link
-          to="/history"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> View Test History
-        </Link>
+      <div className="max-w-2xl mx-auto py-12 text-center">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-4">
+          <HelpCircle className="w-7 h-7" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">Không tìm thấy kết quả bài thi</h2>
+        <p className="text-sm text-slate-500 mb-6">{error || 'Kết quả này có thể chưa được chấm hoặc đã bị xóa.'}</p>
+        <Button variant="primary" onClick={() => navigate('/tests')}>
+          <ArrowLeft className="w-4 h-4 mr-2" /> Quay lại danh sách bài thi
+        </Button>
       </div>
     );
   }
 
-  const finalScore = testResultDetail.score ?? 0;
-  const accuracyPercentage = testResultDetail.totalQuestions > 0
-    ? (testResultDetail.correctAnswers / testResultDetail.totalQuestions) * 100
-    : 0;
+  const score = result.score !== null ? result.score : 0;
+  const isPassed = score >= 50;
+  const incorrectCount = result.totalQuestions - result.correctAnswers;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <Link
-        to="/history"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 font-medium"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Test History
-      </Link>
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
+      {/* Top action button */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => navigate('/tests')}
+          className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Quay lại danh sách đề thi
+        </button>
 
-      {/* Score Summary Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 mb-8 shadow-xs text-center">
-        <div className="flex justify-center mb-6">
-          <ScoreRingChart scoreValue={finalScore} size={130} />
-        </div>
-
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">{testResultDetail.title}</h1>
-        <p className="text-slate-500 mb-6 font-medium">
-          Answered {testResultDetail.correctAnswers} out of {testResultDetail.totalQuestions} questions correctly ({accuracyPercentage.toFixed(0)}%)
-        </p>
-
-        <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase border mb-8 ${
-          testResultDetail.status === 'COMPLETED'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-rose-50 text-rose-700 border-rose-200'
-        }`}>
-          {testResultDetail.status === 'COMPLETED' ? (
-            <Trophy className="w-3.5 h-3.5 text-emerald-600" />
-          ) : (
-            <Clock className="w-3.5 h-3.5 text-rose-600" />
-          )}
-          {testResultDetail.status}
-        </div>
-
-        {/* Quick summary stat blocks */}
-        <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto border-t border-slate-100 pt-6">
-          <div>
-            <div className="text-2xl font-bold text-emerald-600">{testResultDetail.correctAnswers}</div>
-            <div className="text-xs text-slate-500 font-medium">Correct</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-rose-600">
-              {testResultDetail.totalQuestions - testResultDetail.correctAnswers}
-            </div>
-            <div className="text-xs text-slate-500 font-medium">Incorrect</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-indigo-600">{finalScore.toFixed(1)}</div>
-            <div className="text-xs text-slate-500 font-medium">Band Score</div>
-          </div>
-        </div>
+        <button
+          onClick={() => navigate('/history')}
+          className="text-xs font-bold text-indigo-600 hover:text-indigo-800"
+        >
+          Xem lịch sử các lần thi
+        </button>
       </div>
 
-      {/* Answer Review Section */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-indigo-600" />
-          <h2 className="text-xl font-bold text-slate-900">Detailed Answer Review</h2>
+      {/* Main Score Hero Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-10 shadow-xs relative overflow-hidden text-center">
+        <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white shadow-xl shadow-indigo-500/20 mb-6">
+          <Trophy className="w-10 h-10" />
         </div>
-        <span className="text-xs text-slate-500 font-medium">
-          {testResultDetail.questions.length} Questions Evaluated
+
+        <span
+          className={`inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${
+            isPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+          }`}
+        >
+          {isPassed ? 'Đạt kết quả tốt' : 'Cần nỗ lực thêm'}
         </span>
+
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          {result.title}
+        </h1>
+
+        <div className="my-6">
+          <div className="inline-flex items-baseline gap-2">
+            <span className="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">
+              {score.toFixed(1)}
+            </span>
+            <span className="text-xl sm:text-2xl font-bold text-slate-400">/ 100</span>
+          </div>
+        </div>
+
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-lg mx-auto pt-6 border-t border-slate-100">
+          <div className="bg-slate-50 p-4 rounded-2xl">
+            <span className="text-xs font-semibold text-slate-500">Số câu đúng</span>
+            <div className="flex items-center justify-center gap-1.5 mt-1 font-black text-lg text-emerald-600">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{result.correctAnswers} / {result.totalQuestions}</span>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 p-4 rounded-2xl">
+            <span className="text-xs font-semibold text-slate-500">Số câu sai/bỏ qua</span>
+            <div className="flex items-center justify-center gap-1.5 mt-1 font-black text-lg text-rose-600">
+              <XCircle className="w-4 h-4" />
+              <span>{incorrectCount}</span>
+            </div>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 bg-slate-50 p-4 rounded-2xl">
+            <span className="text-xs font-semibold text-slate-500">Trạng thái</span>
+            <div className="flex items-center justify-center gap-1.5 mt-1 font-black text-lg text-indigo-600">
+              <Clock className="w-4 h-4" />
+              <span>{result.status}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex justify-center gap-3">
+          <Button variant="primary" onClick={() => navigate(`/tests/${testId}`)}>
+            <RotateCcw className="w-4 h-4 mr-2" /> Làm lại bài thi
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            Về Dashboard
+          </Button>
+        </div>
       </div>
 
-      {/* Questions Breakdown */}
-      <div className="space-y-4">
-        {[...testResultDetail.questions]
-          .sort((a, b) => a.orderIndex - b.orderIndex)
-          .map((questionResult, index) => {
-            const isAnswerCorrect = questionResult.correct;
-            const isAnswerSkipped = !questionResult.userAnswer || questionResult.userAnswer.trim() === '';
+      {/* Detailed Question Answers Breakdown */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center gap-2 mb-6">
+          <Sparkles className="w-5 h-5 text-indigo-600" />
+          <h2 className="text-lg font-bold text-slate-900">Chi tiết đáp án & Phân tích câu hỏi</h2>
+        </div>
 
-            return (
-              <div
-                key={questionResult.questionId}
-                className={`bg-white rounded-2xl border-2 p-6 transition-all ${
-                  isAnswerCorrect
-                    ? 'border-emerald-200 bg-emerald-50/20'
-                    : isAnswerSkipped
-                    ? 'border-slate-200'
-                    : 'border-rose-200 bg-rose-50/20'
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 mt-0.5">
-                    {isAnswerCorrect ? (
-                      <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </div>
-                    ) : isAnswerSkipped ? (
-                      <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-                        <Minus className="w-4 h-4" />
-                      </div>
-                    ) : (
-                      <div className="w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
-                        <XCircle className="w-4 h-4" />
-                      </div>
-                    )}
+        {result.questions?.length === 0 ? (
+          <p className="text-sm text-slate-400">Không có dữ liệu phân tích chi tiết cho bài thi này.</p>
+        ) : (
+          <div className="space-y-6">
+            {result.questions?.map((q, idx) => {
+              const isCorrect = q.correct;
+              const hasAnswered = !!q.userAnswer;
+
+              return (
+                <div
+                  key={q.questionId}
+                  className={`p-6 rounded-2xl border transition-all ${
+                    isCorrect
+                      ? 'border-emerald-200 bg-emerald-50/20'
+                      : 'border-rose-200 bg-rose-50/20'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+                      Câu {idx + 1}
+                    </span>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1 ${
+                        isCorrect
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-rose-100 text-rose-800'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Đúng
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-3.5 h-3.5" /> {hasAnswered ? 'Sai' : 'Chưa làm'}
+                        </>
+                      )}
+                    </span>
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                        Question {index + 1}
-                      </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
-                        isAnswerCorrect
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : isAnswerSkipped
-                          ? 'bg-slate-100 text-slate-600'
-                          : 'bg-rose-100 text-rose-800'
-                      }`}>
-                        {isAnswerCorrect ? 'Correct (+1)' : isAnswerSkipped ? 'Skipped (0)' : 'Incorrect (0)'}
-                      </span>
-                    </div>
+                  <p className="font-semibold text-slate-900 text-base mb-4 leading-relaxed">
+                    {q.questionContent}
+                  </p>
 
-                    <p className="text-slate-900 font-medium mb-4 leading-relaxed">
-                      {questionResult.questionContent}
-                    </p>
+                  {/* Options List */}
+                  <div className="space-y-2 mb-4">
+                    {q.options?.map((opt, optIdx) => {
+                      const letter = String.fromCharCode(65 + optIdx);
+                      // Compare optionId or optionContent
+                      const isUserChoice = q.userAnswer === opt.id || q.userAnswer === opt.optionContent;
+                      const isTargetCorrect = q.correctAnswer === opt.id || q.correctAnswer === opt.optionContent;
 
-                    {/* Options list if multiple choice */}
-                    {questionResult.options && questionResult.options.length > 0 && (
-                      <div className="mb-4 grid sm:grid-cols-2 gap-2 text-xs">
-                        {[...questionResult.options]
-                          .sort((a, b) => a.orderIndex - b.orderIndex)
-                          .map((option, optionIndex) => {
-                            const optionLetter = String.fromCharCode(65 + optionIndex);
-                            const isUserChoice = (questionResult.userAnswer ?? '').toUpperCase() === optionLetter;
-                            const isCorrectChoice = (questionResult.correctAnswer ?? '').toUpperCase() === optionLetter;
+                      let optClass = 'bg-white border-slate-200 text-slate-700';
+                      if (isTargetCorrect) {
+                        optClass = 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold';
+                      } else if (isUserChoice && !isCorrect) {
+                        optClass = 'bg-rose-50 border-rose-300 text-rose-900 line-through';
+                      }
 
-                            return (
-                              <div
-                                key={option.id}
-                                className={`p-2.5 rounded-lg border flex items-start gap-2 ${
-                                  isCorrectChoice
-                                    ? 'bg-emerald-50 border-emerald-300 font-semibold text-emerald-900'
-                                    : isUserChoice
-                                    ? 'bg-rose-50 border-rose-300 text-rose-900'
-                                    : 'bg-slate-50 border-slate-200 text-slate-600'
-                                }`}
-                              >
-                                <span className="font-bold">{optionLetter}.</span>
-                                <span>{option.optionContent}</span>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    )}
-
-                    {/* User Answer vs Correct Answer */}
-                    <div className="bg-white rounded-xl p-3 border border-slate-200 text-sm space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400 w-32 flex-shrink-0 text-xs font-medium uppercase">
-                          Your Answer:
-                        </span>
-                        <span className={`font-semibold ${
-                          isAnswerCorrect
-                            ? 'text-emerald-700'
-                            : isAnswerSkipped
-                            ? 'text-slate-400 italic'
-                            : 'text-rose-600'
-                        }`}>
-                          {questionResult.userAnswer ?? 'Not answered'}
-                        </span>
-                      </div>
-
-                      {!isAnswerCorrect && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-slate-400 w-32 flex-shrink-0 text-xs font-medium uppercase">
-                            Correct Answer:
-                          </span>
-                          <span className="font-bold text-emerald-700">{questionResult.correctAnswer}</span>
+                      return (
+                        <div
+                          key={opt.id}
+                          className={`p-3 rounded-xl border text-sm flex items-center justify-between ${optClass}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-xs font-bold shrink-0">
+                              {letter}
+                            </span>
+                            <span>{opt.optionContent}</span>
+                          </div>
+                          {isTargetCorrect && (
+                            <span className="text-xs font-bold text-emerald-600">Đáp án chuẩn</span>
+                          )}
+                          {isUserChoice && !isCorrect && (
+                            <span className="text-xs font-bold text-rose-600">Lựa chọn của bạn</span>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
-              </div>
-            );
-          })}
-      </div>
-
-      {/* Action Footer */}
-      <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-        {testId && (
-          <Link
-            to={`/tests/${testId}`}
-            className="inline-flex items-center justify-center gap-2 bg-indigo-600 text-white font-medium px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
-          >
-            <RefreshCw className="w-4 h-4" /> Retake Test
-          </Link>
+              );
+            })}
+          </div>
         )}
-        <Link
-          to="/tests"
-          className="inline-flex items-center justify-center gap-2 bg-white border border-slate-300 text-slate-700 font-medium px-6 py-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer shadow-xs"
-        >
-          Explore More Tests
-        </Link>
       </div>
     </div>
   );

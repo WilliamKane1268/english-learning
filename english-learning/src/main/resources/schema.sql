@@ -182,6 +182,21 @@ CREATE TABLE flash_card (
                                     ON DELETE CASCADE
 );
 
+-- 10. REFRESH TOKEN
+CREATE TABLE refresh_token (
+                               id UUID PRIMARY KEY,
+                               token VARCHAR(500) NOT NULL UNIQUE,
+                               account_id UUID NOT NULL,
+                               expiry_date TIMESTAMP NOT NULL,
+                               revoked BOOLEAN NOT NULL DEFAULT FALSE,
+                               created_at TIMESTAMP NOT NULL,
+
+                               CONSTRAINT fk_refresh_token_account
+                                   FOREIGN KEY (account_id)
+                                       REFERENCES account(id)
+                                       ON DELETE CASCADE
+);
+
 -- =====================================================
 -- INDEXES
 -- =====================================================
@@ -211,3 +226,6 @@ CREATE INDEX idx_folder_vocabulary_account_id
 
 CREATE INDEX idx_flash_card_folder_id
     ON flash_card(folder_vocabulary_id);
+
+CREATE INDEX idx_refresh_token_account_id
+    ON refresh_token(account_id);

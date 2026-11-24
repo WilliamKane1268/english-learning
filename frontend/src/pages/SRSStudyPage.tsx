@@ -1,248 +1,226 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, RotateCw, Volume2, CheckCircle2, Sparkles, BookOpen, AlertCircle } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { vocabularyApi } from '@/api/vocabularyApi';
 import { useAuth } from '@/context/AuthContext';
 import type { FlashCardResponse, ReviewQuality } from '@/types/vocabulary';
+import {
+  ArrowLeft,
+  Volume2,
+  Sparkles,
+  RotateCw,
+  PartyPopper,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import Button from '@/components/common/Button';
 
-const qualityButtons: { quality: ReviewQuality; label: string; desc: string; color: string }[] = [
-  { quality: 'AGAIN', label: 'Again', desc: 'Repeat in 10m', color: 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100' },
-  { quality: 'HARD', label: 'Hard', desc: '+1 day', color: 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100' },
-  { quality: 'MEDIUM', label: 'Good', desc: '+2 days', color: 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100' },
-  { quality: 'GOOD', label: 'Great', desc: '+3 days', color: 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100' },
-  { quality: 'EASY', label: 'Easy', desc: '+7 days', color: 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' },
+const REVIEW_QUALITIES: { label: string; quality: ReviewQuality; color: string; desc: string }[] = [
+  { label: 'Chưa nhớ', quality: 'AGAIN', color: 'bg-rose-500 hover:bg-rose-600 text-white', desc: '1 ngày' },
+  { label: 'Khó nhớ', quality: 'HARD', color: 'bg-amber-500 hover:bg-amber-600 text-white', desc: '2 ngày' },
+  { label: 'Bình thường', quality: 'MEDIUM', color: 'bg-blue-500 hover:bg-blue-600 text-white', desc: '3 ngày' },
+  { label: 'Tốt', quality: 'GOOD', color: 'bg-emerald-500 hover:bg-emerald-600 text-white', desc: '5 ngày' },
+  { label: 'Rất dễ', quality: 'EASY', color: 'bg-indigo-600 hover:bg-indigo-700 text-white', desc: '7 ngày' },
 ];
 
 export default function SRSStudyPage() {
   const [searchParams] = useSearchParams();
   const folderId = searchParams.get('folderId') || undefined;
   const { accountId } = useAuth();
+  const navigate = useNavigate();
 
   const [cards, setCards] = useState<FlashCardResponse[]>([]);
-  const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
-  const [reviewedCount, setReviewedCount] = useState(0);
 
-  const loadCards = useCallback(async () => {
+  const loadDueCards = useCallback(async () => {
     if (!accountId) return;
-    setLoading(true);
+
     try {
-      let due = await vocabularyApi.getDueCards(accountId, folderId);
-      // If no cards are strictly due, fetch regular cards so the user can still practice
-      if (due.length === 0 && folderId) {
-        due = await vocabularyApi.getCards(accountId, folderId);
-      }
-      setCards(due);
-    } catch {
-      setCards([]);
+      setLoading(true);
+      const data = await vocabularyApi.getDueCards(accountId, folderId);
+      setCards(data || []);
+      setCurrentIndex(0);
+      setIsFlipped(false);
+      setCompleted(false);
+    } catch (err) {
+      console.error('Failed to load due flashcards:', err);
     } finally {
       setLoading(false);
     }
   }, [accountId, folderId]);
 
   useEffect(() => {
-    loadCards();
-  }, [loadCards]);
+    loadDueCards();
+  }, [loadDueCards]);
 
-  const handleReview = async (quality: ReviewQuality) => {
-    const card = cards[currentIndex];
-    if (!card || !accountId) return;
+  const currentCard = cards[currentIndex];
+
+  const handleReviewQuality = async (quality: ReviewQuality) => {
+    if (!currentCard || !accountId) return;
 
     try {
-      await vocabularyApi.reviewCard(accountId, card.id, { quality });
-    } catch {
-      // Continue study session even if network lag
-    }
+      setSubmitting(true);
+      await vocabularyApi.reviewCard(accountId, currentCard.id, { quality });
 
-    setReviewedCount(c => c + 1);
-    setIsFlipped(false);
-
-    if (currentIndex + 1 < cards.length) {
-      setCurrentIndex(i => i + 1);
-    } else {
-      setCompleted(true);
+      // Move to next card
+      if (currentIndex + 1 < cards.length) {
+        setIsFlipped(false);
+        setCurrentIndex((prev) => prev + 1);
+      } else {
+        setCompleted(true);
+      }
+    } catch (err) {
+      console.error('Failed to submit review quality:', err);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const playAudio = (e: React.MouseEvent, url: string) => {
-    e.stopPropagation();
-    const audio = new Audio(url);
-    audio.play().catch(() => {});
+  const playAudio = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
   };
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center">
         <LoadingSpinner size="lg" />
-        <p className="text-sm text-slate-500 font-medium">Preparing study deck...</p>
+        <p className="mt-4 text-sm font-semibold text-slate-500">Đang chuẩn bị phiên học Spaced Repetition...</p>
       </div>
     );
   }
 
-  if (cards.length === 0) {
+  if (cards.length === 0 || completed) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-8 h-8" />
+      <div className="max-w-md mx-auto py-16 text-center animate-in zoom-in-95 duration-200">
+        <div className="w-20 h-20 mx-auto rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/10">
+          <PartyPopper className="w-10 h-10" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">All Caught Up!</h2>
-        <p className="text-slate-600 mb-8 leading-relaxed">
-          You don't have any flashcards due for review right now. Keep up the awesome work!
+        <h2 className="text-2xl font-black text-slate-900 mb-2">Tuyệt vời! Bạn đã hoàn thành</h2>
+        <p className="text-sm text-slate-500 mb-8 leading-relaxed">
+          Hiện tại không còn thẻ từ vựng nào đến hạn ôn tập trong danh sách này. Hãy quay lại sau khi tới chu kỳ tiếp theo nhé!
         </p>
-        <Link
-          to="/vocabulary"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-xs"
-        >
-          <ArrowLeft className="w-4 h-4" /> Return to Decks
-        </Link>
-      </div>
-    );
-  }
-
-  if (completed) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <div className="w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4">
-          <Sparkles className="w-8 h-8" />
-        </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">Study Session Complete!</h2>
-        <p className="text-slate-600 mb-8 leading-relaxed">
-          You reviewed <strong>{reviewedCount}</strong> flashcards in this session. Spaced repetition intervals have been recalculated.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link
-            to="/vocabulary"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-xs"
-          >
-            Done
-          </Link>
-          <button
-            onClick={() => {
-              setCurrentIndex(0);
-              setCompleted(false);
-              setIsFlipped(false);
-              loadCards();
-            }}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            Review Again
-          </button>
+        <div className="flex justify-center gap-3">
+          <Button variant="primary" onClick={() => navigate('/vocabulary')}>
+            <ArrowLeft className="w-4 h-4 mr-2" /> Về trang Từ vựng
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            Về Dashboard
+          </Button>
         </div>
       </div>
     );
   }
 
-  const currentCard = cards[currentIndex];
-  const progressPercent = ((currentIndex + 1) / cards.length) * 100;
+  const progressPercent = Math.round(((currentIndex + 1) / cards.length) * 100);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[85vh] flex flex-col justify-between">
+    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in duration-300">
       {/* Top Header & Progress */}
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <Link
-            to={folderId ? `/vocabulary/folders/${folderId}` : '/vocabulary'}
-            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 font-medium"
-          >
-            <ArrowLeft className="w-4 h-4" /> Exit Session
-          </Link>
-          <span className="text-xs font-bold text-slate-500">
-            Card {currentIndex + 1} of {cards.length}
+        <button
+          onClick={() => navigate('/vocabulary')}
+          className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors mb-4 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Thoát phiên học
+        </button>
+
+        <div className="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
+          <span>Tiến độ ôn tập SRS</span>
+          <span>
+            {currentIndex + 1} / {cards.length} thẻ ({progressPercent}%)
           </span>
         </div>
-
-        {/* Progress Bar */}
-        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-8">
+        <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
           <div
-            className="bg-indigo-600 h-full transition-all duration-300 rounded-full"
+            className="h-full bg-gradient-to-r from-indigo-500 to-violet-600 rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
+      </div>
 
-        {/* Flashcard Component */}
-        <div
-          onClick={() => setIsFlipped(!isFlipped)}
-          className={`w-full min-h-[300px] sm:min-h-[360px] bg-white rounded-3xl border-2 p-8 sm:p-10 flex flex-col justify-between items-center text-center cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md ${
-            isFlipped ? 'border-indigo-300 bg-indigo-50/10' : 'border-slate-200'
-          }`}
-        >
-          <div className="w-full flex items-center justify-between text-xs text-slate-400">
-            <span className="font-semibold uppercase tracking-wider">
-              {isFlipped ? 'Definition & Context' : 'Word'}
-            </span>
-            <span className="flex items-center gap-1 text-indigo-500 font-medium">
-              <RotateCw className="w-3.5 h-3.5" /> Tap to flip
-            </span>
-          </div>
+      {/* Interactive 3D Flip Card */}
+      <div
+        onClick={() => setIsFlipped(!isFlipped)}
+        className="w-full min-h-[360px] bg-white rounded-3xl border-2 border-slate-200/80 shadow-xl p-8 sm:p-12 flex flex-col justify-between items-center text-center cursor-pointer transition-all duration-200 hover:border-indigo-400 group relative select-none"
+      >
+        <div className="w-full flex items-center justify-between text-xs text-slate-400">
+          <span className="flex items-center gap-1 font-semibold">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            Đã ôn: {currentCard.reviewCount || 0} lần
+          </span>
+          <span className="flex items-center gap-1 font-bold text-indigo-600 group-hover:underline">
+            <RotateCw className="w-3.5 h-3.5" /> {isFlipped ? 'Hiện mặt trước' : 'Bấm để lật xem nghĩa'}
+          </span>
+        </div>
 
-          <div className="my-auto py-6">
-            {!isFlipped ? (
-              <div>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
-                  {currentCard.word}
-                </h2>
-                {currentCard.audioUrl && (
-                  <button
-                    onClick={(e) => playAudio(e, currentCard.audioUrl!)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold cursor-pointer transition-colors"
-                  >
-                    <Volume2 className="w-4 h-4" /> Pronounce
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-4 max-w-lg">
-                <div className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                  {currentCard.meaning}
+        {/* Center Card Content */}
+        <div className="my-auto py-8">
+          {!isFlipped ? (
+            /* Front Side: English Word */
+            <div className="space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Từ vựng (Word)</span>
+              <h2 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">
+                {currentCard.word}
+              </h2>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  playAudio(currentCard.word);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 transition-colors"
+              >
+                <Volume2 className="w-4 h-4" /> Nghe phát âm
+              </button>
+            </div>
+          ) : (
+            /* Back Side: Vietnamese Meaning & Example */
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">Nghĩa tiếng Việt</span>
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
+                {currentCard.meaning}
+              </h3>
+
+              {currentCard.example && (
+                <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-sm text-slate-600 italic max-w-md mx-auto">
+                  "{currentCard.example}"
                 </div>
-                {currentCard.example && (
-                  <div className="text-sm text-slate-600 italic bg-slate-50 p-4 rounded-2xl border border-slate-100 leading-relaxed">
-                    "{currentCard.example}"
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
+        </div>
 
-          <div className="text-xs text-slate-400">
-            {isFlipped
-              ? 'Select your recall difficulty below'
-              : 'Try recalling the meaning before flipping'}
-          </div>
+        <div className="text-[11px] text-slate-400">
+          Chạm vào thẻ bất kỳ lúc nào để lật qua lại giữa từ và nghĩa
         </div>
       </div>
 
-      {/* SRS Feedback Buttons (visible when flipped) */}
-      <div className="mt-8 pt-4">
-        {isFlipped ? (
-          <div>
-            <div className="text-center text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-              How well did you remember this?
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {qualityButtons.map(({ quality, label, desc, color }) => (
-                <button
-                  key={quality}
-                  onClick={() => handleReview(quality)}
-                  className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer shadow-xs ${color}`}
-                >
-                  <span className="font-bold text-sm">{label}</span>
-                  <span className="text-[10px] opacity-80 mt-0.5">{desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => setIsFlipped(true)}
-            className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs text-center"
-          >
-            Show Answer
-          </button>
-        )}
+      {/* SRS Rating Control Bar (Shown when card is flipped) */}
+      <div className="space-y-3">
+        <p className="text-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+          Đánh giá mức độ ghi nhớ để lên lịch ôn tiếp theo
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {REVIEW_QUALITIES.map(({ label, quality, color, desc }) => (
+            <button
+              key={quality}
+              type="button"
+              disabled={submitting}
+              onClick={() => handleReviewQuality(quality)}
+              className={`p-3 rounded-2xl font-bold text-xs flex flex-col items-center justify-center gap-1 transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-xs cursor-pointer ${color}`}
+            >
+              <span>{label}</span>
+              <span className="text-[10px] opacity-80 font-normal">+{desc}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

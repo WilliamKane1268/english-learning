@@ -7,6 +7,7 @@ import com.englishlearning.questionoption.service.QuestionOptionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -17,6 +18,11 @@ public class QuestionOptionController {
 
     public  QuestionOptionController(QuestionOptionService questionOptionService) {
         this.questionOptionService = questionOptionService;
+    }
+
+    @GetMapping("/questions/{questionId}/options")
+    public ResponseEntity<List<QuestionOptionResponse>> getOptionsByQuestionId(@PathVariable UUID questionId) {
+        return ResponseEntity.ok(questionOptionService.getOptionByQuestionId(questionId));
     }
 
     @PostMapping("/questions/{questionId}/options")

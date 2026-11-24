@@ -36,14 +36,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String name = (String) attributes.get("name");
         if (email == null || email.isBlank()) throw new OAuth2AuthenticationException(new OAuth2Error("invalid_user_info"), "Email not found");
         Optional<Account> existingByGoogleId = accountRepository.findByGoogleId(googleId);
-        if (existingByGoogleId.isPresent() && !existingByGoogleId.get().getEmail().equalsIgnoreCase(email)) throw new OAuth2AuthenticationException("Email has been linked with another account" + email);
+        if (existingByGoogleId.isPresent() && !existingByGoogleId.get().getEmail().equalsIgnoreCase(email)) throw new OAuth2AuthenticationException(new OAuth2Error("Email has been linked with another account" + email));
         Optional<Account> optionalAccount = accountRepository.findByEmail(email);
         Account account;
         if (optionalAccount.isEmpty()){
             account = accountService.createAccount(googleId, email, name);
         }else{
             account = optionalAccount.get();
-            if (account.getStatus().equals(AccountStatus.BANNED)) throw new OAuth2AuthenticationException("Account is banned");
+            if (account.getStatus().equals(AccountStatus.BANNED)) throw new OAuth2AuthenticationException(new OAuth2Error("Account is banned"));
         }
         return new CustomOAuth2User(account, attributes);
     }

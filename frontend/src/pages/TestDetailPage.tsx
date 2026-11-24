@@ -1,156 +1,237 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Clock, BarChart2, Lock, ArrowLeft, PlayCircle, FileText } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
 import { testAttemptApi } from '@/api/testAttemptApi';
-import type { TestResponse } from '@/types/test';
 import { useAuth } from '@/context/AuthContext';
+import type { TestResponse, TestContentResponse } from '@/types/test';
+import {
+  Clock,
+  Sparkles,
+  ArrowLeft,
+  Play,
+  FileText,
+  Volume2,
+  AlertTriangle,
+  Lock,
+} from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
+import ConfirmationModal from '@/components/common/ConfirmationModal';
 
 export default function TestDetailPage() {
   const { testId } = useParams<{ testId: string }>();
   const navigate = useNavigate();
-  const { accountId, account } = useAuth();
-  const [testDetail, setTestDetail] = useState<TestResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isStartingAttempt, setIsStartingAttempt] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { account, accountId } = useAuth();
+
+  const [test, setTest] = useState<TestResponse | null>(null);
+  const [contents, setContents] = useState<TestContentResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
 
   useEffect(() => {
     if (!testId) return;
-    testApi.getTestById(testId)
-      .then(setTestDetail)
-      .catch(() => setErrorMessage('Test could not be found or has been removed.'))
-      .finally(() => setIsLoading(false));
+
+    let isMounted = true;
+    async function loadTestDetail() {
+      try {
+        setLoading(true);
+        setError(null);
+        const [testData, contentsData] = await Promise.all([
+          testApi.getTestById(testId!),
+          testApi.getContentsByTestId(testId!),
+        ]);
+
+        if (isMounted) {
+          setTest(testData);
+          setContents(contentsData);
+        }
+      } catch (err: unknown) {
+        console.error('Failed to load test details:', err);
+        const apiErr = err as { message?: string };
+        if (isMounted) {
+          setError(apiErr?.message || 'Không thể tải thông tin bài kiểm tra.');
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    loadTestDetail();
+    return () => {
+      isMounted = false;
+    };
   }, [testId]);
 
-  const handleStartTestAttempt = async () => {
+  const handleStartExam = async () => {
     if (!testId || !accountId) return;
-    setIsStartingAttempt(true);
-    setErrorMessage(null);
+
+    // Check VIP permission
+    if (test?.accessLevel === 'VIP' && account?.subscriptionPlan !== 'VIP') {
+      alert('Bài kiểm tra này chỉ dành riêng cho tài khoản gói VIP. Vui lòng nâng cấp tài khoản để làm bài.');
+      return;
+    }
+
     try {
-      const attemptResponse = await testAttemptApi.startTestAttempt(testId, accountId);
-      navigate(`/tests/${testId}/exam/${attemptResponse.resultId}`);
-    } catch (error: any) {
-      setErrorMessage(error?.message ?? 'Failed to initialize test attempt. Please try again.');
-      setIsStartingAttempt(false);
+      setStarting(true);
+      const attempt = await testAttemptApi.startTestAttempt(testId, accountId);
+      setConfirmModalOpen(false);
+      // Navigate to exam room with resultId
+      navigate(`/tests/${testId}/exam/${attempt.resultId}`);
+    } catch (err: unknown) {
+      console.error('Failed to start test:', err);
+      const apiErr = err as { message?: string };
+      alert(apiErr?.message || 'Không thể bắt đầu bài kiểm tra. Vui lòng thử lại sau.');
+    } finally {
+      setStarting(false);
     }
   };
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="min-h-[50vh] flex flex-col items-center justify-center">
         <LoadingSpinner size="lg" />
+        <p className="mt-4 text-sm font-semibold text-slate-500">Đang chuẩn bị thông tin bài thi...</p>
       </div>
     );
   }
 
-  if (!testDetail) {
+  if (error || !test) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <p className="text-rose-600 text-lg font-medium mb-4">{errorMessage ?? 'Test not found.'}</p>
-        <Link to="/tests" className="text-indigo-600 font-semibold hover:underline">
-          ← Back to Practice Tests
-        </Link>
+      <div className="max-w-2xl mx-auto py-12 text-center">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-4">
+          <AlertTriangle className="w-7 h-7" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">Không tìm thấy bài kiểm tra</h2>
+        <p className="text-sm text-slate-500 mb-6">{error || 'Bài thi này không tồn tại hoặc đã bị xóa.'}</p>
+        <Button variant="primary" onClick={() => navigate('/tests')}>
+          <ArrowLeft className="w-4 h-4 mr-2" /> Quay lại danh sách bài thi
+        </Button>
       </div>
     );
   }
 
-  const isVipOnly = testDetail.accessLevel === 'VIP';
-  const hasAccessPermission = !isVipOnly || account?.subscriptionPlan === 'VIP';
+  const isVipBlocked = test.accessLevel === 'VIP' && account?.subscriptionPlan !== 'VIP';
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <Link
-        to="/tests"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 mb-6 font-medium"
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
+      {/* Back button */}
+      <button
+        onClick={() => navigate('/tests')}
+        className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Practice Tests
-      </Link>
+        <ArrowLeft className="w-4 h-4" /> Quay lại Thư viện
+      </button>
 
-      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
-        {/* Header Banner */}
-        <div className="bg-gradient-to-r from-indigo-600 to-blue-700 p-8 sm:p-10 text-white">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-200">
-                {testDetail.skillType} Assessment
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold mt-2 leading-tight">
-                {testDetail.title}
-              </h1>
-            </div>
-            {isVipOnly && (
-              <span className="flex items-center gap-1.5 bg-amber-400 text-amber-950 text-xs font-extrabold px-3 py-1 rounded-full shadow-xs">
-                <Lock className="w-3.5 h-3.5" /> VIP ONLY
+      {/* Test Hero Overview */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-10 shadow-xs relative overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200">
+              {test.skillType}
+            </span>
+            <span className="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-slate-700">
+              Trình độ {test.testLevel}
+            </span>
+            {test.accessLevel === 'VIP' && (
+              <span className="flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-xl bg-amber-100 text-amber-800 border border-amber-200">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> VIP
               </span>
             )}
           </div>
+
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-600 bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-100">
+            <Clock className="w-4 h-4 text-indigo-600" />
+            <span>Thời lượng: {test.durationMinutes} phút</span>
+          </div>
         </div>
 
-        {/* Test Overview Details */}
-        <div className="p-8 sm:p-10">
-          {testDetail.description && (
-            <div className="mb-8">
-              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">About This Test</h2>
-              <p className="text-slate-700 leading-relaxed font-medium">{testDetail.description}</p>
-            </div>
-          )}
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          {test.title}
+        </h1>
 
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-slate-50 rounded-2xl p-4 text-center border border-slate-100">
-              <Clock className="w-5 h-5 text-indigo-600 mx-auto mb-1.5" />
-              <div className="font-bold text-slate-900 text-lg">{testDetail.durationMinutes} min</div>
-              <div className="text-xs text-slate-500 font-medium">Time Limit</div>
-            </div>
-            <div className="bg-slate-50 rounded-2xl p-4 text-center border border-slate-100">
-              <BarChart2 className="w-5 h-5 text-indigo-600 mx-auto mb-1.5" />
-              <div className="font-bold text-slate-900 text-lg">{testDetail.testLevel}</div>
-              <div className="text-xs text-slate-500 font-medium">Proficiency Level</div>
-            </div>
-            <div className="bg-slate-50 rounded-2xl p-4 text-center border border-slate-100">
-              <FileText className="w-5 h-5 text-indigo-600 mx-auto mb-1.5" />
-              <div className="font-bold text-slate-900 text-lg">{testDetail.skillType}</div>
-              <div className="text-xs text-slate-500 font-medium">Core Skill</div>
-            </div>
+        <p className="mt-4 text-base text-slate-600 leading-relaxed">
+          {test.description || 'Bài kiểm tra tiêu chuẩn đánh giá chính xác năng lực ngoại ngữ của bạn với hệ thống câu hỏi phong phú và chấm điểm tự động.'}
+        </p>
+
+        {/* Start button or VIP blocker */}
+        <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Cấu trúc đề thi</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">
+              Bao gồm {contents.length} phần thi (Passages / Audios)
+            </p>
           </div>
 
-          {errorMessage && (
-            <div className="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-700 text-sm font-medium">
-              {errorMessage}
-            </div>
-          )}
-
-          {!hasAccessPermission ? (
-            <div className="text-center py-4 bg-amber-50/70 border border-amber-200 rounded-2xl p-6">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3">
-                <Lock className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-amber-900 text-base mb-1">VIP Subscription Required</h3>
-              <p className="text-sm text-amber-700 mb-5 max-w-md mx-auto">
-                This practice test is reserved for VIP members. Upgrade your plan to unlock unlimited access to all VIP materials.
-              </p>
-              <Link
-                to="/profile"
-                className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2.5 rounded-xl transition-colors shadow-xs"
-              >
-                Upgrade to VIP
-              </Link>
+          {isVipBlocked ? (
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 flex items-center gap-2">
+                <Lock className="w-4 h-4" /> Chỉ dành cho VIP
+              </span>
+              <Button variant="primary" onClick={() => navigate('/profile')}>
+                Nâng cấp VIP ngay
+              </Button>
             </div>
           ) : (
             <Button
+              variant="primary"
               size="lg"
-              onClick={handleStartTestAttempt}
-              isLoading={isStartingAttempt}
-              className="w-full justify-center text-base py-3.5 shadow-xs"
+              className="px-8 shadow-lg shadow-indigo-600/20"
+              onClick={() => setConfirmModalOpen(true)}
             >
-              <PlayCircle className="w-5 h-5" />
-              {isStartingAttempt ? 'Initializing Test Attempt...' : 'Start Test Now'}
+              <Play className="w-5 h-5 mr-2 fill-current" /> Bắt đầu làm bài
             </Button>
           )}
         </div>
       </div>
+
+      {/* Test Sections Outline */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <h3 className="text-lg font-bold text-slate-900 mb-4">Các phần thi trong đề</h3>
+        {contents.length === 0 ? (
+          <p className="text-sm text-slate-400">Đang chuẩn bị dữ liệu chi tiết cho đề thi này.</p>
+        ) : (
+          <div className="space-y-3">
+            {contents.map((item, idx) => (
+              <div
+                key={item.id}
+                className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 flex items-center justify-between"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">
+                    {idx + 1}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-800 text-sm">{item.title}</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {item.questionType || 'Trắc nghiệm'} {item.mediaUrl ? '• Có kèm Audio' : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-slate-400 text-xs">
+                  {item.mediaUrl && <Volume2 className="w-4 h-4 text-indigo-500" />}
+                  {item.passageContent && <FileText className="w-4 h-4 text-emerald-500" />}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModalOpen}
+        onClose={() => setConfirmModalOpen(false)}
+        onConfirm={handleStartExam}
+        isLoading={starting}
+        title="Bắt đầu làm bài thi"
+        message={`Thời gian làm bài sẽ được tính ngay khi bạn bấm xác nhận (${test.durationMinutes} phút). Trong quá trình làm bài, hệ thống sẽ tự động lưu lại các câu trả lời của bạn. Bạn đã sẵn sàng chưa?`}
+        confirmText="Vào phòng thi ngay"
+        cancelText="Để sau"
+        type="info"
+      />
     </div>
   );
 }

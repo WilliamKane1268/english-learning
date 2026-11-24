@@ -2,7 +2,7 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'brand';
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'brand' | 'outline';
   size?: 'sm' | 'md';
 }
 
@@ -12,6 +12,7 @@ const variants = {
   warning: 'bg-amber-50 text-amber-700',
   danger: 'bg-rose-50 text-rose-700',
   brand: 'bg-indigo-50 text-indigo-700',
+  outline: 'bg-transparent text-slate-700 border border-slate-300',
 };
 
 export default function Badge({ children, variant = 'default', size = 'sm' }: BadgeProps) {
