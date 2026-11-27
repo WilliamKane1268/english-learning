@@ -1,6 +1,6 @@
 -- =====================================================
 -- ENGLISH LEARNING APPLICATION - H2 SEED DATA
--- ACCOUNT + TEST + TEST CONTENT
+-- ACCOUNT + TEST + TEST CONTENT + QUESTION + OPTION
 -- =====================================================
 
 -- 1. ACCOUNT (2 ACCOUNTS)
@@ -34,13 +34,13 @@ INSERT INTO test_content (id, title, order_index, question_type, media_url, pass
 ('00000000-0000-0000-0000-000000000208', 'Part 2 - Opinion Essay', 2, 'OPEN_ENDED', NULL, 'Some people believe that technology will eventually replace traditional classrooms, while others argue that face-to-face education will always remain essential. Technology has already changed how students access information and communicate with teachers. Nevertheless, traditional classrooms provide opportunities for direct interaction, collaboration and immediate feedback. Write an essay discussing both perspectives and give your own opinion. Support your argument with explanations and relevant examples.', '00000000-0000-0000-0000-000000000104');
 
 -- 4. QUESTION (32 QUESTIONS - 4 PER TEST CONTENT)
+-- Lưu ý: Các câu MULTIPLE_CHOICE (301-304, 309-316) đã chuyển correct_answer sang UUID của QuestionOption
 INSERT INTO question (id, question_content, correct_answer, order_index, test_content_id) VALUES
-
 -- TEST 101 - PART 1: SUSTAINABLE CITIES
-('00000000-0000-0000-0000-000000000301', 'What is one major challenge caused by growing urban populations?', 'B', 1, '00000000-0000-0000-0000-000000000201'),
-('00000000-0000-0000-0000-000000000302', 'How can public transportation help improve urban environments?', 'A', 2, '00000000-0000-0000-0000-000000000201'),
-('00000000-0000-0000-0000-000000000303', 'Why are green spaces introduced into modern cities?', 'C', 3, '00000000-0000-0000-0000-000000000201'),
-('00000000-0000-0000-0000-000000000304', 'What is one feature of energy-efficient buildings?', 'D', 4, '00000000-0000-0000-0000-000000000201'),
+('00000000-0000-0000-0000-000000000301', 'What is one major challenge caused by growing urban populations?', '00000000-0000-0000-0000-000000000402', 1, '00000000-0000-0000-0000-000000000201'),
+('00000000-0000-0000-0000-000000000302', 'How can public transportation help improve urban environments?', '00000000-0000-0000-0000-000000000405', 2, '00000000-0000-0000-0000-000000000201'),
+('00000000-0000-0000-0000-000000000303', 'Why are green spaces introduced into modern cities?', '00000000-0000-0000-0000-000000000411', 3, '00000000-0000-0000-0000-000000000201'),
+('00000000-0000-0000-0000-000000000304', 'What is one feature of energy-efficient buildings?', '00000000-0000-0000-0000-000000000416', 4, '00000000-0000-0000-0000-000000000201'),
 
 -- TEST 101 - PART 2: TECHNOLOGY AND URBAN TRANSPORT
 ('00000000-0000-0000-0000-000000000305', 'Intelligent traffic systems can adjust traffic signals according to road conditions.', 'TRUE', 1, '00000000-0000-0000-0000-000000000202'),
@@ -49,16 +49,16 @@ INSERT INTO question (id, question_content, correct_answer, order_index, test_co
 ('00000000-0000-0000-0000-000000000308', 'Technology alone can solve every transportation problem in modern cities.', 'FALSE', 4, '00000000-0000-0000-0000-000000000202'),
 
 -- TEST 102 - PART 1: BOOKING A HOTEL ROOM
-('00000000-0000-0000-0000-000000000309', 'How many nights does the customer want to book?', 'B', 1, '00000000-0000-0000-0000-000000000203'),
-('00000000-0000-0000-0000-000000000310', 'Which type of hotel room does the customer prefer?', 'A', 2, '00000000-0000-0000-0000-000000000203'),
-('00000000-0000-0000-0000-000000000311', 'At what time is breakfast served?', 'C', 3, '00000000-0000-0000-0000-000000000203'),
-('00000000-0000-0000-0000-000000000312', 'How much does the room cost per night?', 'D', 4, '00000000-0000-0000-0000-000000000203'),
+('00000000-0000-0000-0000-000000000309', 'How many nights does the customer want to book?', '00000000-0000-0000-0000-000000000418', 1, '00000000-0000-0000-0000-000000000203'),
+('00000000-0000-0000-0000-000000000310', 'Which type of hotel room does the customer prefer?', '00000000-0000-0000-0000-000000000421', 2, '00000000-0000-0000-0000-000000000203'),
+('00000000-0000-0000-0000-000000000311', 'At what time is breakfast served?', '00000000-0000-0000-0000-000000000427', 3, '00000000-0000-0000-0000-000000000203'),
+('00000000-0000-0000-0000-000000000312', 'How much does the room cost per night?', '00000000-0000-0000-0000-000000000432', 4, '00000000-0000-0000-0000-000000000203'),
 
 -- TEST 102 - PART 2: A GUIDED TOUR OF LONDON
-('00000000-0000-0000-0000-000000000313', 'Where does the city tour begin?', 'A', 1, '00000000-0000-0000-0000-000000000204'),
-('00000000-0000-0000-0000-000000000314', 'How will the group travel to the Tower of London?', 'B', 2, '00000000-0000-0000-0000-000000000204'),
-('00000000-0000-0000-0000-000000000315', 'What is included in the tour ticket?', 'C', 3, '00000000-0000-0000-0000-000000000204'),
-('00000000-0000-0000-0000-000000000316', 'Approximately what time will the group return to Trafalgar Square?', 'D', 4, '00000000-0000-0000-0000-000000000204'),
+('00000000-0000-0000-0000-000000000313', 'Where does the city tour begin?', '00000000-0000-0000-0000-000000000433', 1, '00000000-0000-0000-0000-000000000204'),
+('00000000-0000-0000-0000-000000000314', 'How will the group travel to the Tower of London?', '00000000-0000-0000-0000-000000000438', 2, '00000000-0000-0000-0000-000000000204'),
+('00000000-0000-0000-0000-000000000315', 'What is included in the tour ticket?', '00000000-0000-0000-0000-000000000443', 3, '00000000-0000-0000-0000-000000000204'),
+('00000000-0000-0000-0000-000000000316', 'Approximately what time will the group return to Trafalgar Square?', '00000000-0000-0000-0000-000000000448', 4, '00000000-0000-0000-0000-000000000204'),
 
 -- TEST 103 - PART 1: PROFESSIONAL LIFE
 ('00000000-0000-0000-0000-000000000317', 'Describe your current job or field of study and explain why you chose it.', NULL, 1, '00000000-0000-0000-0000-000000000205'),
@@ -84,82 +84,78 @@ INSERT INTO question (id, question_content, correct_answer, order_index, test_co
 ('00000000-0000-0000-0000-000000000331', 'How can technology improve communication between teachers and students?', NULL, 3, '00000000-0000-0000-0000-000000000208'),
 ('00000000-0000-0000-0000-000000000332', 'Do you believe traditional classrooms will remain important in the future? Give reasons and examples.', NULL, 4, '00000000-0000-0000-0000-000000000208');
 
--- 5. QUESTION OPTION (64 OPTIONS - 4 PER QUESTION)
+-- 5. QUESTION OPTION (48 OPTIONS - 4 PER MULTIPLE_CHOICE QUESTION)
 INSERT INTO question_option (id, option_content, order_index, question_id) VALUES
-
 -- TEST 101 - PART 1: SUSTAINABLE CITIES
-
--- Question 301 | Correct: B
+-- Question 301 | Correct: 402
 ('00000000-0000-0000-0000-000000000401', 'A shortage of international tourists', 1, '00000000-0000-0000-0000-000000000301'),
 ('00000000-0000-0000-0000-000000000402', 'Increasing pressure on housing and public services', 2, '00000000-0000-0000-0000-000000000301'),
 ('00000000-0000-0000-0000-000000000403', 'A decline in agricultural production', 3, '00000000-0000-0000-0000-000000000301'),
 ('00000000-0000-0000-0000-000000000404', 'A reduction in international trade', 4, '00000000-0000-0000-0000-000000000301'),
 
--- Question 302 | Correct: A
+-- Question 302 | Correct: 405
 ('00000000-0000-0000-0000-000000000405', 'By reducing traffic congestion and air pollution', 1, '00000000-0000-0000-0000-000000000302'),
 ('00000000-0000-0000-0000-000000000406', 'By increasing the number of private cars', 2, '00000000-0000-0000-0000-000000000302'),
 ('00000000-0000-0000-0000-000000000407', 'By eliminating the need for urban planning', 3, '00000000-0000-0000-0000-000000000302'),
 ('00000000-0000-0000-0000-000000000408', 'By encouraging residents to travel longer distances', 4, '00000000-0000-0000-0000-000000000302'),
 
--- Question 303 | Correct: C
+-- Question 303 | Correct: 411
 ('00000000-0000-0000-0000-000000000409', 'To provide additional parking spaces', 1, '00000000-0000-0000-0000-000000000303'),
 ('00000000-0000-0000-0000-000000000410', 'To increase commercial construction', 2, '00000000-0000-0000-0000-000000000303'),
 ('00000000-0000-0000-0000-000000000411', 'To improve air quality and provide recreational areas', 3, '00000000-0000-0000-0000-000000000303'),
 ('00000000-0000-0000-0000-000000000412', 'To replace public transportation systems', 4, '00000000-0000-0000-0000-000000000303'),
 
--- Question 304 | Correct: D
+-- Question 304 | Correct: 416
 ('00000000-0000-0000-0000-000000000413', 'They require more artificial lighting', 1, '00000000-0000-0000-0000-000000000304'),
 ('00000000-0000-0000-0000-000000000414', 'They depend entirely on fossil fuels', 2, '00000000-0000-0000-0000-000000000304'),
 ('00000000-0000-0000-0000-000000000415', 'They use more electricity than traditional buildings', 3, '00000000-0000-0000-0000-000000000304'),
 ('00000000-0000-0000-0000-000000000416', 'They use insulation, natural lighting and renewable energy', 4, '00000000-0000-0000-0000-000000000304'),
 
 -- TEST 102 - PART 1: BOOKING A HOTEL ROOM
-
--- Question 309 | Correct: B
+-- Question 309 | Correct: 418
 ('00000000-0000-0000-0000-000000000417', 'One night', 1, '00000000-0000-0000-0000-000000000309'),
 ('00000000-0000-0000-0000-000000000418', 'Two nights', 2, '00000000-0000-0000-0000-000000000309'),
 ('00000000-0000-0000-0000-000000000419', 'Three nights', 3, '00000000-0000-0000-0000-000000000309'),
 ('00000000-0000-0000-0000-000000000420', 'Four nights', 4, '00000000-0000-0000-0000-000000000309'),
 
--- Question 310 | Correct: A
+-- Question 310 | Correct: 421
 ('00000000-0000-0000-0000-000000000421', 'A double room overlooking the river', 1, '00000000-0000-0000-0000-000000000310'),
 ('00000000-0000-0000-0000-000000000422', 'A single room overlooking the garden', 2, '00000000-0000-0000-0000-000000000310'),
 ('00000000-0000-0000-0000-000000000423', 'A family room on the ground floor', 3, '00000000-0000-0000-0000-000000000310'),
 ('00000000-0000-0000-0000-000000000424', 'A suite overlooking the city', 4, '00000000-0000-0000-0000-000000000310'),
 
--- Question 311 | Correct: C
+-- Question 311 | Correct: 427
 ('00000000-0000-0000-0000-000000000425', 'From six to eight in the morning', 1, '00000000-0000-0000-0000-000000000311'),
 ('00000000-0000-0000-0000-000000000426', 'From eight to eleven in the morning', 2, '00000000-0000-0000-0000-000000000311'),
 ('00000000-0000-0000-0000-000000000427', 'From seven to ten in the morning', 3, '00000000-0000-0000-0000-000000000311'),
 ('00000000-0000-0000-0000-000000000428', 'From ten to twelve in the morning', 4, '00000000-0000-0000-0000-000000000311'),
 
--- Question 312 | Correct: D
+-- Question 312 | Correct: 432
 ('00000000-0000-0000-0000-000000000429', '80 pounds', 1, '00000000-0000-0000-0000-000000000312'),
 ('00000000-0000-0000-0000-000000000430', '100 pounds', 2, '00000000-0000-0000-0000-000000000312'),
 ('00000000-0000-0000-0000-000000000431', '110 pounds', 3, '00000000-0000-0000-0000-000000000312'),
 ('00000000-0000-0000-0000-000000000432', '120 pounds', 4, '00000000-0000-0000-0000-000000000312'),
 
 -- TEST 102 - PART 2: A GUIDED TOUR OF LONDON
-
--- Question 313 | Correct: A
+-- Question 313 | Correct: 433
 ('00000000-0000-0000-0000-000000000433', 'Trafalgar Square', 1, '00000000-0000-0000-0000-000000000313'),
 ('00000000-0000-0000-0000-000000000434', 'Buckingham Palace', 2, '00000000-0000-0000-0000-000000000313'),
 ('00000000-0000-0000-0000-000000000435', 'The Tower of London', 3, '00000000-0000-0000-0000-000000000313'),
 ('00000000-0000-0000-0000-000000000436', 'The British Museum', 4, '00000000-0000-0000-0000-000000000313'),
 
--- Question 314 | Correct: B
+-- Question 314 | Correct: 438
 ('00000000-0000-0000-0000-000000000437', 'By underground train', 1, '00000000-0000-0000-0000-000000000314'),
 ('00000000-0000-0000-0000-000000000438', 'By coach', 2, '00000000-0000-0000-0000-000000000314'),
 ('00000000-0000-0000-0000-000000000439', 'By bicycle', 3, '00000000-0000-0000-0000-000000000314'),
 ('00000000-0000-0000-0000-000000000440', 'On foot', 4, '00000000-0000-0000-0000-000000000314'),
 
--- Question 315 | Correct: C
+-- Question 315 | Correct: 443
 ('00000000-0000-0000-0000-000000000441', 'Lunch at the restaurant', 1, '00000000-0000-0000-0000-000000000315'),
 ('00000000-0000-0000-0000-000000000442', 'Drinks and personal purchases', 2, '00000000-0000-0000-0000-000000000315'),
 ('00000000-0000-0000-0000-000000000443', 'Entrance to the British Museum', 3, '00000000-0000-0000-0000-000000000315'),
 ('00000000-0000-0000-0000-000000000444', 'A private tour guide for the evening', 4, '00000000-0000-0000-0000-000000000315'),
 
--- Question 316 | Correct: D
+-- Question 316 | Correct: 448
 ('00000000-0000-0000-0000-000000000445', 'Three thirty in the afternoon', 1, '00000000-0000-0000-0000-000000000316'),
 ('00000000-0000-0000-0000-000000000446', 'Four thirty in the afternoon', 2, '00000000-0000-0000-0000-000000000316'),
 ('00000000-0000-0000-0000-000000000447', 'Five o clock in the afternoon', 3, '00000000-0000-0000-0000-000000000316'),
@@ -171,8 +167,9 @@ INSERT INTO test_result (id, account_id, test_id, score, correct_answers, total_
 ('00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000103', NULL, 1, 8, 'IN_PROGRESS', TIMESTAMP '2026-11-24 14:00:00', NULL);
 
 -- 7. USER ANSWER
+-- Lưu ý: Dòng 601 (câu 301) đã đổi user_answer từ 'B' sang UUID của option 402
 INSERT INTO user_answer (id, test_result_id, question_id, user_answer, is_correct) VALUES
-('00000000-0000-0000-0000-000000000601', '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000301', 'B', TRUE),
+('00000000-0000-0000-0000-000000000601', '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000402', TRUE),
 ('00000000-0000-0000-0000-000000000602', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000317', 'I am a software developer.', NULL);
 
 -- 8. FOLDER VOCABULARY
