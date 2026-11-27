@@ -198,9 +198,7 @@ CREATE TABLE refresh_token (
                                        ON DELETE CASCADE
 );
 
--- =====================================================
 -- INDEXES
--- =====================================================
 CREATE INDEX idx_test_content_test_id
     ON test_content(test_id);
 

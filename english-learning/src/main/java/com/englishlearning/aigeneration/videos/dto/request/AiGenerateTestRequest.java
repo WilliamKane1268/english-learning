@@ -1,32 +1,25 @@
 package com.englishlearning.aigeneration.videos.dto.request;
 
-import com.englishlearning.common.enums.QuestionType;
 import com.englishlearning.common.enums.SkillType;
 import com.englishlearning.common.enums.TestLevel;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
 
 public class AiGenerateTestRequest {
 
     @NotBlank
-    @NotNull
     private String youtubeUrl;
-
-    @NotNull
+    @NotBlank
     private String title;
-
-    @NotNull
-    private SkillType skillType;
-
+    @NotBlank
+    private String description;
     @NotNull
     private TestLevel testLevel;
-
-    @NotNull
+    @Min(1)
+    @Max(10)
     private int questionCount;
-
-    @NotBlank
-    private QuestionType questionType;
 
     public String getYoutubeUrl() {
         return youtubeUrl;
@@ -44,12 +37,12 @@ public class AiGenerateTestRequest {
         this.title = title;
     }
 
-    public SkillType getSkillType() {
-        return skillType;
+    public String getDescription() {
+        return description;
     }
 
-    public void setSkillType(SkillType skillType) {
-        this.skillType = skillType;
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public TestLevel getTestLevel() {
@@ -66,13 +59,5 @@ public class AiGenerateTestRequest {
 
     public void setQuestionCount(int questionCount) {
         this.questionCount = questionCount;
-    }
-
-    public QuestionType getQuestionType() {
-        return questionType;
-    }
-
-    public void setQuestionType(QuestionType questionType) {
-        this.questionType = questionType;
     }
 }
