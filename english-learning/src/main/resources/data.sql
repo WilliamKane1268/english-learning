@@ -5,7 +5,7 @@
 
 -- 1. ACCOUNT (2 ACCOUNTS)
 INSERT INTO account (id, name, email, google_id, role, subscription_plan, created_at, updated_at, subscription_expires_at, status) VALUES
-('00000000-0000-0000-0000-000000000001', 'Demo User', 'demo.user@example.com', 'google-demo-001', 'USER', 'FREE', TIMESTAMP '2026-01-01 08:00:00', TIMESTAMP '2026-06-20 09:30:00', NULL, 'ACTIVE'),
+('00000000-0000-0000-0000-000000000001', 'Demo User', 'demo.user@example.com', 'google-demo-001', 'ADMIN', 'VIP', TIMESTAMP '2026-01-01 08:00:00', TIMESTAMP '2026-06-20 09:30:00', TIMESTAMP '2027-01-01 08:00:00', 'ACTIVE'),
 ('00000000-0000-0000-0000-000000000002', 'Sarah Johnson', 'sarah.johnson@example.com', 'google-demo-002', 'USER', 'VIP', TIMESTAMP '2026-01-05 09:15:00', TIMESTAMP '2026-06-18 14:20:00', TIMESTAMP '2027-01-05 09:15:00', 'ACTIVE');
 
 -- 2. TEST (4 TESTS)

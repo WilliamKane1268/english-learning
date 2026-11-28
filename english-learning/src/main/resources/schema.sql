@@ -128,7 +128,7 @@ CREATE TABLE test_result (
                                      REFERENCES test(id)
                                      ON DELETE CASCADE,
                              CONSTRAINT chk_test_result_status
-                                 CHECK (status IS NULL OR status IN ('IN_PROGRESS', 'COMPLETED'))
+                                 CHECK (status IS NULL OR status IN ('IN_PROGRESS', 'COMPLETED', 'EXPIRED'))
 );
 
 -- 7. USER ANSWER

@@ -4,9 +4,6 @@ import com.englishlearning.common.exception.AiGenerationException;
 import io.github.thoroldvix.api.*;
 import org.springframework.stereotype.Service;
 
-import java.net.URI;
-import java.util.InvalidPropertiesFormatException;
-
 
 @Service
 public class YoutubeTranscriptServiceImpl implements YoutubeTranscriptService {
@@ -56,13 +53,13 @@ public class YoutubeTranscriptServiceImpl implements YoutubeTranscriptService {
                 String transcriptContent = formatter.format(content);
                 // Gộp các dòng thành một chuỗi duy nhất
                 transcriptContent = transcriptContent.replaceAll("\\s+", " ").trim();
-                System.out.println(transcriptContent);
                 return transcriptContent;
             }
             return "";
         } catch (AiGenerationException e) {
             throw e;
         } catch (Exception e) {
+            e.printStackTrace();
             throw new AiGenerationException("Failed to extract YouTube transcript: " + e.getMessage());
         }
     }

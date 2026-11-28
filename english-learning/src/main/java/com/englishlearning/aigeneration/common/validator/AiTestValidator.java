@@ -1,9 +1,9 @@
-package com.englishlearning.aigeneration.videos.validator;
+package com.englishlearning.aigeneration.common.validator;
 
 
-import com.englishlearning.aigeneration.videos.dto.AiGenQuestionDto;
-import com.englishlearning.aigeneration.videos.dto.AiGenTestContentDto;
-import com.englishlearning.aigeneration.videos.dto.AiGenTestDto;
+import com.englishlearning.aigeneration.common.dto.AiGenQuestionDto;
+import com.englishlearning.aigeneration.common.dto.AiGenTestContentDto;
+import com.englishlearning.aigeneration.common.dto.AiGenTestDto;
 import com.englishlearning.common.exception.AiGenerationException;
 import com.englishlearning.question.dto.request.QuestionCreateRequest;
 import com.englishlearning.questionoption.dto.request.QuestionOptionCreateRequest;

@@ -1,7 +1,7 @@
 package com.englishlearning.aigeneration.videos.controller;
 
 import com.englishlearning.aigeneration.videos.dto.request.AiGenerateTestRequest;
-import com.englishlearning.aigeneration.videos.service.AiGenerationService;
+import com.englishlearning.aigeneration.videos.service.AiGenerationVideoService;
 import com.englishlearning.test.dto.response.TestResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1")
 public class AiGenerationController {
-    private final AiGenerationService aiGenerationService;
+    private final AiGenerationVideoService aiGenerationService;
 
-    public AiGenerationController(AiGenerationService aiGenerationService) {
+    public AiGenerationController(AiGenerationVideoService aiGenerationService) {
         this.aiGenerationService = aiGenerationService;
     }
 

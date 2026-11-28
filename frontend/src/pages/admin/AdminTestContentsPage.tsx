@@ -160,13 +160,21 @@ export default function AdminTestContentsPage() {
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          onClick={handleOpenCreate}
-          disabled={!selectedTestId}
-        >
-          <Plus className="w-4 h-4 mr-2" /> Thêm TestContent
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/admin/tests/create')}
+          >
+            Tạo Đề All-in-One ✨
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleOpenCreate}
+            disabled={!selectedTestId}
+          >
+            <Plus className="w-4 h-4 mr-2" /> Thêm TestContent
+          </Button>
+        </div>
       </div>
 
       {/* Test Selector */}

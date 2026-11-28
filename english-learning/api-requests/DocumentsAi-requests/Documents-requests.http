@@ -1,0 +1,26 @@
+### Tạo bài Test IELTS Reading tự động bằng AI từ file PDF
+POST http://localhost:8080/api/v1/ai/documents/generate-test
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="title"
+
+IELTS Reading Practice - AI Generated
+--WebAppBoundary
+Content-Disposition: form-data; name="description"
+
+Bài luyện đọc hiểu tạo tự động từ tài liệu PDF
+--WebAppBoundary
+Content-Disposition: form-data; name="testLevel"
+
+B2
+--WebAppBoundary
+Content-Disposition: form-data; name="questionCount"
+
+5
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="testFile.pdf"
+Content-Type: application/pdf
+
+< C:/Users/HP/Downloads/testFile.pdf
+--WebAppBoundary--

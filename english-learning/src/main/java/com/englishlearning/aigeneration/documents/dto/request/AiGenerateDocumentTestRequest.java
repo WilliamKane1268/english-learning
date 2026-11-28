@@ -1,0 +1,51 @@
+package com.englishlearning.aigeneration.documents.dto.request;
+
+import com.englishlearning.common.enums.TestLevel;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+public class AiGenerateDocumentTestRequest {
+    @NotBlank
+    private String title;
+    @NotBlank
+    private String description;
+    @NotNull
+    private TestLevel testLevel;
+    @Min(1)
+    @Max(10)
+    private int questionCount;
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public TestLevel getTestLevel() {
+        return testLevel;
+    }
+
+    public void setTestLevel(TestLevel testLevel) {
+        this.testLevel = testLevel;
+    }
+
+    public int getQuestionCount() {
+        return questionCount;
+    }
+
+    public void setQuestionCount(int questionCount) {
+        this.questionCount = questionCount;
+    }
+}

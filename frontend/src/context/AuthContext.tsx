@@ -19,14 +19,24 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const CACHED_ACCOUNT_KEY = 'el_user_account';
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [account, setAccount] = useState<AccountResponse | null>(null);
+  const [account, setAccount] = useState<AccountResponse | null>(() => {
+    try {
+      const cached = localStorage.getItem(CACHED_ACCOUNT_KEY);
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const fetchCurrentAccount = useCallback(async () => {
     const token = tokenStorage.getAccessToken();
     if (!token) {
       setAccount(null);
+      localStorage.removeItem(CACHED_ACCOUNT_KEY);
       setIsLoading(false);
       return;
     }
@@ -40,9 +50,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const accData = await accountApi.getAccountByEmail(email);
       setAccount(accData);
+      localStorage.setItem(CACHED_ACCOUNT_KEY, JSON.stringify(accData));
     } catch (err) {
       console.error('Failed to load user account:', err);
       tokenStorage.clearTokens();
+      localStorage.removeItem(CACHED_ACCOUNT_KEY);
       setAccount(null);
     } finally {
       setIsLoading(false);
@@ -65,7 +77,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setIsLoading(true);
-    await authApi.logout();
+    try {
+      await authApi.logout();
+    } catch (err) {
+      console.warn('Logout API error:', err);
+    }
+    tokenStorage.clearTokens();
+    localStorage.removeItem(CACHED_ACCOUNT_KEY);
     setAccount(null);
     setIsLoading(false);
     window.location.href = '/login';
@@ -99,9 +117,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within AuthProvider');
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
   }
-  return ctx;
+  return context;
 }

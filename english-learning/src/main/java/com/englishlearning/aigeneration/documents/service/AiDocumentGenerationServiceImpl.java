@@ -1,10 +1,10 @@
-package com.englishlearning.aigeneration.videos.service;
+package com.englishlearning.aigeneration.documents.service;
 
-import com.englishlearning.account.entity.Account;
-import com.englishlearning.aigeneration.videos.dto.AiGenQuestionDto;
-import com.englishlearning.aigeneration.videos.dto.AiGenTestContentDto;
-import com.englishlearning.aigeneration.videos.dto.AiGenTestDto;
-import com.englishlearning.aigeneration.videos.dto.request.AiGenerateTestRequest;
+import com.englishlearning.aigeneration.common.dto.AiGenQuestionDto;
+import com.englishlearning.aigeneration.common.dto.AiGenTestContentDto;
+import com.englishlearning.aigeneration.common.dto.AiGenTestDto;
+import com.englishlearning.aigeneration.common.service.AiTestGenerator;
+import com.englishlearning.aigeneration.documents.dto.request.AiGenerateDocumentTestRequest;
 import com.englishlearning.common.exception.AiGenerationException;
 import com.englishlearning.common.exception.ResourceNotFoundException;
 import com.englishlearning.question.dto.request.QuestionCreateRequest;
@@ -14,33 +14,36 @@ import com.englishlearning.question.service.QuestionService;
 import com.englishlearning.questionoption.dto.request.QuestionOptionCreateRequest;
 import com.englishlearning.questionoption.service.QuestionOptionService;
 import com.englishlearning.test.dto.response.TestResponse;
-import com.englishlearning.test.entity.Test;
-import com.englishlearning.test.repository.TestRepository;
 import com.englishlearning.test.service.TestService;
 import com.englishlearning.testcontent.service.TestContentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDateTime;
-import java.util.InvalidPropertiesFormatException;
 import java.util.UUID;
 
 @Service
-public class AiGenerationServiceImpl implements AiGenerationService{
+public class AiDocumentGenerationServiceImpl implements AiDocumentGenerationService {
 
-    private final YoutubeTranscriptService youtubeTranscriptService;
+    private final PdfExtractionService pdfExtractionService;
     private final AiTestGenerator aiTestGenerator;
-    private final TestRepository testRepository;
     private final TestService testService;
     private final TestContentService testContentService;
     private final QuestionOptionService questionOptionService;
     private final QuestionService questionService;
     private final QuestionRepository questionRepository;
 
-    public AiGenerationServiceImpl(YoutubeTranscriptService youtubeTranscriptService, AiTestGenerator aiTestGenerator, TestRepository testRepository, TestService testService, TestContentService testContentService, QuestionOptionService questionOptionService, QuestionService questionService, QuestionRepository questionRepository) {
-        this.youtubeTranscriptService = youtubeTranscriptService;
+    public AiDocumentGenerationServiceImpl(
+            PdfExtractionService pdfExtractionService,
+            AiTestGenerator aiTestGenerator,
+            TestService testService,
+            TestContentService testContentService,
+            QuestionOptionService questionOptionService,
+            QuestionService questionService,
+            QuestionRepository questionRepository
+    ) {
+        this.pdfExtractionService = pdfExtractionService;
         this.aiTestGenerator = aiTestGenerator;
-        this.testRepository = testRepository;
         this.testService = testService;
         this.testContentService = testContentService;
         this.questionOptionService = questionOptionService;
@@ -50,32 +53,45 @@ public class AiGenerationServiceImpl implements AiGenerationService{
 
     @Override
     @Transactional
-    public TestResponse generate(AiGenerateTestRequest request) {
-        // 1. Lấy Video ID và Transcript từ YouTube
-        String id = youtubeTranscriptService.getYoutubeIdFromUrl(request.getYoutubeUrl());
-        String transcript = youtubeTranscriptService.getYoutubeTranscript(id);
-        if (transcript.isBlank()) throw new AiGenerationException("Transcript is empty");
+    public TestResponse generate(MultipartFile file, AiGenerateDocumentTestRequest request) {
+        // 1. Kiểm tra file PDF và trích xuất lớp text có sẵn (nếu có)
+        PdfExtractionService.PdfProcessResult pdfResult = pdfExtractionService.validateAndInspect(file);
+        boolean needAiExtractPassage = !pdfResult.hasEmbeddedText();
 
-        // 2. Gọi AI sinh dữ liệu và validate
-        AiGenTestDto genTestDto = aiTestGenerator.generate(transcript, request);
+        // 2. Gọi AI sinh dữ liệu từ file PDF và validate
+        AiGenTestDto genTestDto = aiTestGenerator.generate(
+                pdfResult.fileBytes(),
+                "application/pdf",
+                request,
+                needAiExtractPassage
+        );
+
+        // Xác định passageContent: ưu tiên text từ PDFBox, nếu PDF scan thì lấy text AI trích xuất
+        String finalPassage = needAiExtractPassage
+                ? genTestDto.getContents().get(0).getContent().getPassageContent()
+                : pdfResult.extractedText();
+
+        if (finalPassage == null || finalPassage.isBlank()) {
+            throw new AiGenerationException("Không trích xuất được nội dung văn bản từ file PDF.");
+        }
 
         // 3. Lưu Test
         TestResponse savedTest = testService.createTest(genTestDto.getTest());
 
-        // 4. Lưu lần lượt TestContent -> Question -> QuestionOption
+        // 4. Lưu lần lượt TestContent -> Question -> QuestionOption (y hệt bên Video)
         for (AiGenTestContentDto genContent : genTestDto.getContents()) {
-            genContent.getContent().setPassageContent(transcript);
-            genContent.getContent().setMediaUrl(request.getYoutubeUrl());
+            genContent.getContent().setPassageContent(finalPassage);
+            genContent.getContent().setMediaUrl(null);
             var savedContent = testContentService.addContentToTest(savedTest.getId(), genContent.getContent());
+
             for (AiGenQuestionDto genQuestion : genContent.getQuestions()) {
                 QuestionCreateRequest questionReq = genQuestion.getQuestion();
-                // Lấy chữ cái đáp án đúng từ AI (A, B, C hoặc D) và quy đổi sang orderIndex (1, 2, 3, 4)
                 String answerLetter = questionReq.getCorrectAnswer().trim().toUpperCase();
                 int targetOrderIndex = answerLetter.charAt(0) - 'A' + 1;
-                // Tạm thời để null trước khi lưu Question vì chưa có UUID của QuestionOption
+
                 questionReq.setCorrectAnswer(null);
                 var savedQuestion = questionService.createQuestion(savedContent.getId(), questionReq);
-                // Lưu 4 options và tìm đúng UUID của option có orderIndex khớp với đáp án đúng
+
                 UUID correctOptionId = null;
                 for (QuestionOptionCreateRequest optionCreateRequest : genQuestion.getOptions()) {
                     var savedOption = questionOptionService.addOption(savedQuestion.getId(), optionCreateRequest);
@@ -84,13 +100,13 @@ public class AiGenerationServiceImpl implements AiGenerationService{
                         correctOptionId = savedOption.getId();
                     }
                 }
+
                 if (correctOptionId == null) {
                     throw new IllegalStateException(
                             "Không tìm thấy option tương ứng với đáp án " + answerLetter + " ở câu hỏi: " + questionReq.getQuestionContent()
                     );
                 }
-                // Cập nhật lại UUID của option đúng vào Question
-                // (Nếu questionService của bạn chưa có hàm updateCorrectAnswer thì có thể gọi questionRepository.findById(savedQuestion.getId()) để setCorrectAnswer(correctOptionId.toString()))
+
                 Question questionEntity = questionRepository.findById(savedQuestion.getId())
                         .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + savedQuestion.getId()));
                 questionEntity.setCorrectAnswer(correctOptionId.toString());

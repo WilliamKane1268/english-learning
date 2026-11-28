@@ -115,25 +115,27 @@ export default function AdminTestsPage() {
 
     try {
       setSubmitting(true);
+      const payload = {
+        title: formData.title.trim(),
+        description: formData.description?.trim() || '',
+        skillType: formData.skillType,
+        accessLevel: formData.accessLevel,
+        durationMinutes: Number(formData.durationMinutes) || 30,
+        testLevel: formData.testLevel,
+      };
+
       if (modalMode === 'create') {
-        await testApi.createTest({
-          ...formData,
-          title: formData.title.trim(),
-          description: formData.description?.trim() || undefined,
-        });
+        await testApi.createTest(payload);
       } else if (modalMode === 'edit' && editingTestId) {
-        await testApi.updateTest(editingTestId, {
-          ...formData,
-          title: formData.title.trim(),
-          description: formData.description?.trim() || undefined,
-        });
+        await testApi.updateTest(editingTestId, payload);
       }
 
       setModalMode(null);
       loadTests();
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to save test:', err);
-      alert('Không thể lưu thông tin bài thi.');
+      const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
+      alert(apiErr?.response?.data?.message || apiErr?.message || 'Không thể lưu thông tin bài thi.');
     } finally {
       setSubmitting(false);
     }
@@ -147,9 +149,10 @@ export default function AdminTestsPage() {
       await testApi.deleteTest(deleteTarget.id);
       setDeleteTarget(null);
       loadTests();
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to delete test:', err);
-      alert('Không thể xóa bài kiểm tra.');
+      const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
+      alert(apiErr?.response?.data?.message || apiErr?.message || 'Không thể xóa bài kiểm tra.');
     } finally {
       setSubmitting(false);
     }
@@ -165,9 +168,14 @@ export default function AdminTestsPage() {
           </p>
         </div>
 
-        <Button variant="primary" onClick={handleOpenCreate}>
-          <Plus className="w-4 h-4 mr-2" /> Tạo Đề thi mới
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" onClick={handleOpenCreate}>
+            <Plus className="w-4 h-4 mr-2" /> Tạo nhanh (Metadata)
+          </Button>
+          <Button variant="primary" onClick={() => navigate('/admin/tests/create')}>
+            <Layers className="w-4 h-4 mr-2" /> Tạo Đề thi All-in-One
+          </Button>
+        </div>
       </div>
 
       {/* Search Toolbar */}

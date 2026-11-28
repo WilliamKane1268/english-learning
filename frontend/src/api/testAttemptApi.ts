@@ -24,7 +24,9 @@ export const testAttemptApi = {
     submitRequest: SubmitTestRequest
   ): Promise<UserAnswerResponse[]> =>
     apiClient
-      .put<UserAnswerResponse[]>(`/api/v1/tests/${testId}/attempts/${resultId}/answers`, submitRequest, {
+      .put<UserAnswerResponse[]>(`/api/v1/tests/${testId}/attempts/${resultId}/answers`, {
+        answers: submitRequest?.answers ?? [],
+      }, {
         params: { accountId },
       })
       .then(response => response.data),
@@ -36,7 +38,9 @@ export const testAttemptApi = {
     submitRequest?: SubmitTestRequest
   ): Promise<TestResultResponse> =>
     apiClient
-      .post<TestResultResponse>(`/api/v1/tests/${testId}/attempts/${resultId}/submit`, submitRequest ?? null, {
+      .post<TestResultResponse>(`/api/v1/tests/${testId}/attempts/${resultId}/submit`, {
+        answers: submitRequest?.answers ?? [],
+      }, {
         params: { accountId },
       })
       .then(response => response.data),

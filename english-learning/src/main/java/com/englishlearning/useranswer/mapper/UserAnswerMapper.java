@@ -36,7 +36,6 @@ public class UserAnswerMapper {
         if (request == null || testResult == null || question == null) return null;
         UserAnswer userAnswer = new UserAnswer();
         userAnswer.setCorrect(isCorrect);
-        userAnswer.setId(request.getQuestionId());
         userAnswer.setQuestion(question);
         userAnswer.setTestResult(testResult);
         userAnswer.setUserAnswer(request.getUserAnswer());

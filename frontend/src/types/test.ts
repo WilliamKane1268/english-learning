@@ -1,7 +1,12 @@
 export type SkillType = 'LISTENING' | 'READING' | 'SPEAKING' | 'WRITING';
 export type AccessLevel = 'FREE' | 'VIP';
 export type TestLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-export type QuestionType = 'MULTIPLE_CHOICE' | 'MATCHING_HEADING' | 'TRUE_FALSE_NOT_GIVEN' | 'FILL_IN_THE_BLANK';
+export type QuestionType =
+  | 'MULTIPLE_CHOICE'
+  | 'MATCHING_HEADING'
+  | 'TRUE_FALSE_NOT_GIVEN'
+  | 'FILL_IN_THE_BLANK'
+  | 'OPEN_ENDED';
 
 export interface TestSummaryResponse {
   id: string;

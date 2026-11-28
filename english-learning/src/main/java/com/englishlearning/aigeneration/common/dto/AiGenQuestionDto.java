@@ -1,4 +1,4 @@
-package com.englishlearning.aigeneration.videos.dto;
+package com.englishlearning.aigeneration.common.dto;
 
 import com.englishlearning.question.dto.request.QuestionCreateRequest;
 import com.englishlearning.questionoption.dto.request.QuestionOptionCreateRequest;

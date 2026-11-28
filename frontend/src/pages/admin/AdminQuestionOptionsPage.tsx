@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
 import type {
+  TestSummaryResponse,
+  TestContentResponse,
+  QuestionResponseWithoutAnswer,
   QuestionOptionResponse,
   QuestionOptionCreateRequest,
   QuestionResponseWithAnswer,
@@ -12,7 +14,9 @@ import {
   Trash2,
   CheckCircle2,
   Star,
-  Search,
+  Layers,
+  HelpCircle,
+  Info,
 } from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
@@ -20,17 +24,19 @@ import Modal from '@/components/common/Modal';
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 
 export default function AdminQuestionOptionsPage() {
-  const [searchParams] = useSearchParams();
-  const initialQuestionId = searchParams.get('questionId') || '';
+  const [tests, setTests] = useState<TestSummaryResponse[]>([]);
+  const [selectedTestId, setSelectedTestId] = useState<string>('');
+  const [contents, setContents] = useState<TestContentResponse[]>([]);
+  const [selectedContentId, setSelectedContentId] = useState<string>('');
+  const [questions, setQuestions] = useState<QuestionResponseWithoutAnswer[]>([]);
 
-  const [questionIdInput, setQuestionIdInput] = useState(initialQuestionId);
-  const [activeQuestionId, setActiveQuestionId] = useState(initialQuestionId);
+  const [activeQuestionId, setActiveQuestionId] = useState<string>('');
   const [questionDetail, setQuestionDetail] = useState<QuestionResponseWithAnswer | null>(null);
 
   const [options, setOptions] = useState<QuestionOptionResponse[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Modal
+  // Modal create/edit
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
   const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
   const [formData, setFormData] = useState<QuestionOptionCreateRequest>({
@@ -41,8 +47,79 @@ export default function AdminQuestionOptionsPage() {
   const [deleteTarget, setDeleteTarget] = useState<QuestionOptionResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Load tests for selector
+  useEffect(() => {
+    async function initTests() {
+      try {
+        const res = await testApi.getAllTests(0, 100);
+        setTests(res.content || []);
+        if (res.content?.length > 0 && !selectedTestId) {
+          setSelectedTestId(res.content[0].id);
+        }
+      } catch (err) {
+        console.error('Failed to load tests:', err);
+      }
+    }
+    initTests();
+  }, []);
+
+  // When selectedTestId changes, load contents and auto-select first content
+  useEffect(() => {
+    if (!selectedTestId) {
+      setContents([]);
+      setSelectedContentId('');
+      setQuestions([]);
+      setActiveQuestionId('');
+      return;
+    }
+    async function fetchContents() {
+      try {
+        const data = await testApi.getContentsByTestId(selectedTestId);
+        setContents(data || []);
+        if (data && data.length > 0) {
+          setSelectedContentId(data[0].id);
+        } else {
+          setSelectedContentId('');
+          setQuestions([]);
+          setActiveQuestionId('');
+        }
+      } catch (err) {
+        console.error('Failed to load contents:', err);
+      }
+    }
+    fetchContents();
+  }, [selectedTestId]);
+
+  // When selectedContentId changes, load questions and auto-select first question
+  useEffect(() => {
+    if (!selectedContentId) {
+      setQuestions([]);
+      setActiveQuestionId('');
+      return;
+    }
+    async function fetchQuestions() {
+      try {
+        const data = await testApi.getQuestionsByContentId(selectedContentId);
+        setQuestions(data || []);
+        if (data && data.length > 0) {
+          setActiveQuestionId(data[0].id);
+        } else {
+          setActiveQuestionId('');
+        }
+      } catch (err) {
+        console.error('Failed to load questions:', err);
+      }
+    }
+    fetchQuestions();
+  }, [selectedContentId]);
+
+  // Load options & question detail
   const loadOptions = useCallback(async () => {
-    if (!activeQuestionId) return;
+    if (!activeQuestionId) {
+      setOptions([]);
+      setQuestionDetail(null);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -54,7 +131,6 @@ export default function AdminQuestionOptionsPage() {
       setQuestionDetail(qDetail);
     } catch (err) {
       console.error('Failed to load question options:', err);
-      alert('Không thể tải danh sách options cho câu hỏi này. Hãy kiểm tra lại UUID câu hỏi.');
     } finally {
       setLoading(false);
     }
@@ -63,12 +139,6 @@ export default function AdminQuestionOptionsPage() {
   useEffect(() => {
     loadOptions();
   }, [loadOptions]);
-
-  const handleSearchQuestion = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!questionIdInput.trim()) return;
-    setActiveQuestionId(questionIdInput.trim());
-  };
 
   const handleOpenCreate = () => {
     setModalMode('create');
@@ -96,13 +166,13 @@ export default function AdminQuestionOptionsPage() {
       setSubmitting(true);
       if (modalMode === 'create') {
         await testApi.addOption(activeQuestionId, {
-          ...formData,
           optionContent: formData.optionContent.trim(),
+          orderIndex: Number(formData.orderIndex) || 1,
         });
       } else if (modalMode === 'edit' && editingOptionId) {
         await testApi.updateOption(editingOptionId, {
-          ...formData,
           optionContent: formData.optionContent.trim(),
+          orderIndex: Number(formData.orderIndex) || 1,
         });
       }
 
@@ -116,7 +186,6 @@ export default function AdminQuestionOptionsPage() {
     }
   };
 
-  // Set this option as correctAnswer for the Question
   const handleSetCorrectAnswer = async (opt: QuestionOptionResponse) => {
     if (!activeQuestionId || !questionDetail) return;
 
@@ -124,11 +193,11 @@ export default function AdminQuestionOptionsPage() {
       setSubmitting(true);
       await testApi.updateQuestion(activeQuestionId, {
         questionContent: questionDetail.questionContent,
-        correctAnswer: opt.id, // Save Option UUID as correctAnswer
+        correctAnswer: opt.id,
         orderIndex: questionDetail.orderIndex,
       });
 
-      alert(`Đã thiết lập phương án "${opt.optionContent}" làm đáp án đúng!`);
+      alert(`Đã gán phương án "${opt.optionContent}" làm đáp án đúng thành công!`);
       loadOptions();
     } catch (err) {
       console.error('Failed to set correct answer:', err);
@@ -154,59 +223,120 @@ export default function AdminQuestionOptionsPage() {
     }
   };
 
+  const activeContent = contents.find(c => c.id === selectedContentId);
+  const isTrueFalseOrOpenEnded =
+    activeContent?.questionType === 'TRUE_FALSE_NOT_GIVEN' ||
+    activeContent?.questionType === 'OPEN_ENDED';
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Quản lý Phương án (Question Options)</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Quản lý Phương án (Question Options)
+          </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Thêm, sửa, xóa các lựa chọn trắc nghiệm và gán đáp án đúng cho từng câu hỏi.
+            Duyệt cây Đề thi → Phần thi → Câu hỏi để thêm, sửa, xóa các lựa chọn trắc nghiệm và gán đáp án đúng.
           </p>
         </div>
 
         <Button
           variant="primary"
           onClick={handleOpenCreate}
-          disabled={!activeQuestionId}
+          disabled={!activeQuestionId || isTrueFalseOrOpenEnded}
         >
           <Plus className="w-4 h-4 mr-2" /> Thêm Phương án
         </Button>
       </div>
 
-      {/* Question ID Input Toolbar */}
-      <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 shadow-lg">
-        <form onSubmit={handleSearchQuestion} className="flex gap-3">
-          <div className="relative flex-1">
-            <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Nhập UUID câu hỏi (Question ID)..."
-              value={questionIdInput}
-              onChange={(e) => setQuestionIdInput(e.target.value)}
-              className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white placeholder-slate-500 focus:outline-hidden focus:border-purple-500 text-sm font-mono"
-            />
+      {/* Hierarchy Navigation Bar */}
+      <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 shadow-lg space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              1. Chọn Đề kiểm tra
+            </label>
+            <select
+              value={selectedTestId}
+              onChange={(e) => setSelectedTestId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer"
+            >
+              {tests.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
           </div>
-          <button
-            type="submit"
-            className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-md transition-colors cursor-pointer"
-          >
-            Tải Options
-          </button>
-        </form>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              2. Chọn Phần thi (Part)
+            </label>
+            <select
+              value={selectedContentId}
+              disabled={!contents.length}
+              onChange={(e) => setSelectedContentId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm font-medium focus:outline-hidden focus:border-purple-500 disabled:opacity-40 cursor-pointer"
+            >
+              {contents.map((c, idx) => (
+                <option key={c.id} value={c.id}>
+                  Part {idx + 1} - {c.title} {c.questionType ? `(${c.questionType})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              3. Chọn Câu hỏi
+            </label>
+            <select
+              value={activeQuestionId}
+              disabled={!questions.length}
+              onChange={(e) => setActiveQuestionId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm font-medium focus:outline-hidden focus:border-purple-500 disabled:opacity-40 cursor-pointer"
+            >
+              {questions.map((q, idx) => (
+                <option key={q.id} value={q.id}>
+                  Câu {q.orderIndex || idx + 1}: {q.questionContent.substring(0, 45)}...
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
+
+      {/* Notice if questionType does not require options */}
+      {isTrueFalseOrOpenEnded && (
+        <div className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-800/60 text-indigo-200 text-sm flex items-center gap-3">
+          <Info className="w-5 h-5 text-indigo-400 shrink-0" />
+          <span>
+            Phần thi này có kiểu câu hỏi <strong>{activeContent?.questionType}</strong>. Loại câu hỏi này lưu trực tiếp đáp án (ví dụ TRUE / FALSE / NOT GIVEN hoặc bài luận) mà không cần tạo Options trong bảng Question Option.
+          </span>
+        </div>
+      )}
 
       {/* Active Question Info Card */}
       {questionDetail && (
         <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-lg">
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-400 mb-1 block">
-            Câu hỏi đang chọn (Câu #{questionDetail.orderIndex})
+          <span className="text-xs font-bold uppercase tracking-wider text-purple-400">
+            Nội dung câu hỏi đang chọn:
           </span>
-          <h2 className="text-lg font-bold text-white mb-3">{questionDetail.questionContent}</h2>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Đáp án đúng hiện tại:</span>
-            <span className="font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-              {questionDetail.correctAnswer || '(Chưa đặt)'}
-            </span>
+          <p className="mt-2 text-base text-white font-medium">{questionDetail.questionContent}</p>
+          <div className="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+            <div>
+              <span>UUID câu hỏi: </span>
+              <code className="text-purple-300 font-mono bg-purple-950/40 px-2 py-0.5 rounded-md border border-purple-800/40">
+                {questionDetail.id}
+              </code>
+            </div>
+            {questionDetail.correctAnswer && (
+              <div>
+                <span>Đáp án hiện tại: </span>
+                <span className="text-emerald-400 font-bold">{questionDetail.correctAnswer}</span>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -215,145 +345,159 @@ export default function AdminQuestionOptionsPage() {
       {loading ? (
         <div className="min-h-[30vh] flex flex-col items-center justify-center">
           <LoadingSpinner size="lg" />
-          <p className="mt-4 text-sm font-semibold text-slate-400">Đang tải danh sách phương án...</p>
+          <p className="mt-4 text-sm font-semibold text-slate-400">Đang tải các phương án...</p>
         </div>
-      ) : !activeQuestionId ? (
-        <div className="bg-slate-900 rounded-3xl border border-slate-800 p-12 text-center text-slate-400">
-          Vui lòng nhập Question ID hoặc chuyển từ trang Quản lý Câu hỏi sang để quản lý options.
-        </div>
-      ) : options.length === 0 ? (
-        <div className="bg-slate-900 rounded-3xl border border-slate-800 p-12 text-center text-slate-400">
-          Chưa có lựa chọn trả lời nào cho câu hỏi này. Bấm "Thêm Phương án" để tạo các phương án A, B, C, D!
-        </div>
-      ) : (
-        <div className="space-y-3.5">
-          {options.map((opt, idx) => {
-            const letter = String.fromCharCode(65 + idx);
-            const isCorrect =
-              questionDetail?.correctAnswer === opt.id ||
-              questionDetail?.correctAnswer === opt.optionContent;
+      ) : activeQuestionId ? (
+        <div className="bg-slate-900 rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
+          <div className="p-6 border-b border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>
+              Tổng số phương án: <strong className="text-white">{options.length}</strong>
+            </span>
+          </div>
 
-            return (
-              <div
-                key={opt.id}
-                className={`p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                  isCorrect
-                    ? 'bg-emerald-950/20 border-emerald-500/50 text-white'
-                    : 'bg-slate-900 border-slate-800 text-slate-300'
-                }`}
-              >
-                <div className="flex items-center gap-4">
+          {options.length === 0 ? (
+            <div className="p-12 text-center text-slate-500 text-sm">
+              <HelpCircle className="w-10 h-10 mx-auto mb-2 text-slate-600" />
+              {isTrueFalseOrOpenEnded
+                ? `Câu hỏi kiểu ${activeContent?.questionType} không sử dụng Question Options.`
+                : 'Chưa có phương án nào cho câu hỏi này. Bấm nút "Thêm Phương án" để tạo lựa chọn.'}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-800">
+              {options.map((opt, idx) => {
+                const isCorrect = questionDetail?.correctAnswer === opt.id;
+                const letter = String.fromCharCode(65 + idx);
+
+                return (
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${
-                      isCorrect
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30'
-                        : 'bg-slate-800 text-slate-300 border border-slate-700'
-                    }`}
+                    key={opt.id}
+                    className="p-5 flex items-center justify-between hover:bg-slate-800/40 transition-colors"
                   >
-                    {letter}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-white text-base">{opt.optionContent}</h3>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
-                      <span>Thứ tự: {opt.orderIndex}</span>
-                      <span className="font-mono text-[11px] text-slate-500">ID: {opt.id}</span>
+                    <div className="flex items-center gap-4 min-w-0 flex-1 pr-4">
+                      <div
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 ${
+                          isCorrect
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 ring-2 ring-emerald-500/20'
+                            : 'bg-slate-800 text-slate-400 border border-slate-700'
+                        }`}
+                      >
+                        {letter}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-semibold text-white truncate">
+                            {opt.optionContent}
+                          </p>
+                          {isCorrect && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <CheckCircle2 className="w-3 h-3" /> Đáp án đúng
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Thứ tự: {opt.orderIndex} • UUID: <span className="font-mono">{opt.id}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {!isCorrect && (
+                        <button
+                          type="button"
+                          onClick={() => handleSetCorrectAnswer(opt)}
+                          title="Đặt làm đáp án đúng"
+                          className="px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Star className="w-3.5 h-3.5 fill-current" />
+                          <span>Đặt đáp án đúng</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(opt)}
+                        className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(opt)}
+                        className="p-2 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-end sm:self-center">
-                  {!isCorrect ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSetCorrectAnswer(opt)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600 hover:text-white text-emerald-400 border border-slate-700 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <Star className="w-3.5 h-3.5" /> Đặt làm đáp án đúng
-                    </button>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Đang là đáp án đúng
-                    </span>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(opt)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
-                    title="Chỉnh sửa nội dung"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(opt)}
-                    className="p-2 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 cursor-pointer"
-                    title="Xóa phương án"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="p-16 rounded-3xl bg-slate-900 border border-slate-800 text-center text-slate-500">
+          <Layers className="w-12 h-12 mx-auto mb-3 text-slate-600" />
+          <h3 className="text-base font-bold text-slate-300">Vui lòng chọn Câu hỏi để quản lý Options</h3>
         </div>
       )}
 
-      {/* Create / Edit Modal */}
+      {/* Modal Create / Edit Option */}
       <Modal
         isOpen={modalMode !== null}
         onClose={() => setModalMode(null)}
-        title={modalMode === 'create' ? 'Thêm Phương Án Mới' : 'Chỉnh Sửa Phương Án'}
+        title={modalMode === 'create' ? 'Thêm Phương án mới' : 'Chỉnh sửa Phương án'}
       >
-        <form onSubmit={handleSubmitForm} className="space-y-4 text-slate-800">
+        <form onSubmit={handleSubmitForm} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Nội dung phương án lựa chọn *
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Nội dung phương án *
             </label>
             <textarea
-              rows={3}
               required
-              placeholder="VD: It helps students acquire critical thinking skills."
+              rows={3}
+              placeholder="Nhập nội dung lựa chọn trả lời..."
               value={formData.optionContent}
               onChange={(e) => setFormData({ ...formData, optionContent: e.target.value })}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-purple-600 text-sm font-semibold"
+              className="w-full px-4 py-3 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-hidden focus:border-purple-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Thứ tự (Order Index)
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Thứ tự hiển thị (Order Index)
             </label>
             <input
               type="number"
               min={1}
               value={formData.orderIndex}
               onChange={(e) => setFormData({ ...formData, orderIndex: parseInt(e.target.value) || 1 })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-hidden focus:border-purple-500"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <Button variant="outline" onClick={() => setModalMode(null)} disabled={submitting}>
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <Button variant="secondary" onClick={() => setModalMode(null)} type="button">
               Hủy
             </Button>
-            <Button variant="primary" type="submit" isLoading={submitting}>
-              {modalMode === 'create' ? 'Tạo phương án' : 'Lưu thay đổi'}
+            <Button variant="primary" type="submit" disabled={submitting}>
+              {submitting ? 'Đang lưu...' : modalMode === 'create' ? 'Tạo mới' : 'Lưu thay đổi'}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Delete Option Modal */}
+      {/* Delete Confirmation Modal */}
       <ConfirmationModal
-        isOpen={!!deleteTarget}
+        isOpen={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteOption}
         isLoading={submitting}
-        title="Xóa phương án lựa chọn"
-        message={`Bạn có chắc muốn xóa phương án "${deleteTarget?.optionContent}"?`}
-        confirmText="Xóa vĩnh viễn"
+        title="Xác nhận xóa phương án"
+        message={`Bạn có chắc chắn muốn xóa phương án "${deleteTarget?.optionContent}"? Hành động này không thể hoàn tác.`}
+        confirmText="Xóa phương án"
+        cancelText="Hủy"
         type="danger"
       />
     </div>

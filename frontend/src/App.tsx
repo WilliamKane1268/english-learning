@@ -11,8 +11,9 @@ import LoginPage from '@/pages/LoginPage';
 import OAuth2CallbackPage from '@/pages/OAuth2CallbackPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-// User Pages
+// User & Public Pages
 import HomePage from '@/pages/HomePage';
+import DashboardPage from '@/pages/DashboardPage';
 import TestsPage from '@/pages/TestsPage';
 import TestDetailPage from '@/pages/TestDetailPage';
 import TestAttemptPage from '@/pages/TestAttemptPage';
@@ -22,11 +23,13 @@ import VocabularyPage from '@/pages/VocabularyPage';
 import FolderDetailPage from '@/pages/FolderDetailPage';
 import SRSStudyPage from '@/pages/SRSStudyPage';
 import ProfilePage from '@/pages/ProfilePage';
+import AiGeneratorPage from '@/pages/AiGeneratorPage';
 
 // Admin Pages
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage';
 import AdminAccountsPage from '@/pages/admin/AdminAccountsPage';
 import AdminTestsPage from '@/pages/admin/AdminTestsPage';
+import AdminCreateTestPage from '@/pages/admin/AdminCreateTestPage';
 import AdminTestContentsPage from '@/pages/admin/AdminTestContentsPage';
 import AdminQuestionsPage from '@/pages/admin/AdminQuestionsPage';
 import AdminQuestionOptionsPage from '@/pages/admin/AdminQuestionOptionsPage';
@@ -50,23 +53,71 @@ export default function App() {
             }
           />
 
-          {/* User Portal with MainLayout */}
-          <Route
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
+          {/* Main Layout containing Public & Protected Routes */}
+          <Route element={<MainLayout />}>
+            {/* Public Accessible Pages */}
             <Route path="/" element={<HomePage />} />
             <Route path="/tests" element={<TestsPage />} />
             <Route path="/tests/:testId" element={<TestDetailPage />} />
-            <Route path="/tests/:testId/results/:resultId" element={<TestResultPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/vocabulary" element={<VocabularyPage />} />
-            <Route path="/vocabulary/folders/:folderId" element={<FolderDetailPage />} />
-            <Route path="/vocabulary/study" element={<SRSStudyPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/ai-generator" element={<AiGeneratorPage />} />
+
+            {/* User Protected Routes */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tests/:testId/results/:resultId"
+              element={
+                <ProtectedRoute>
+                  <TestResultPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <ProtectedRoute>
+                  <HistoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/vocabulary"
+              element={
+                <ProtectedRoute>
+                  <VocabularyPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/vocabulary/folders/:folderId"
+              element={
+                <ProtectedRoute>
+                  <FolderDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/vocabulary/study"
+              element={
+                <ProtectedRoute>
+                  <SRSStudyPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
           </Route>
 
           {/* Admin Portal with AdminLayout (Role ADMIN protected) */}
@@ -81,6 +132,7 @@ export default function App() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="accounts" element={<AdminAccountsPage />} />
             <Route path="tests" element={<AdminTestsPage />} />
+            <Route path="tests/create" element={<AdminCreateTestPage />} />
             <Route path="test-contents" element={<AdminTestContentsPage />} />
             <Route path="questions" element={<AdminQuestionsPage />} />
             <Route path="options" element={<AdminQuestionOptionsPage />} />

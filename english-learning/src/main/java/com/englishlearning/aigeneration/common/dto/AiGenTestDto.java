@@ -1,4 +1,4 @@
-package com.englishlearning.aigeneration.videos.dto;
+package com.englishlearning.aigeneration.common.dto;
 
 import com.englishlearning.test.dto.request.TestCreateRequest;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

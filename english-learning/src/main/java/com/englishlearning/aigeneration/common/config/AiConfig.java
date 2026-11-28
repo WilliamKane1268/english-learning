@@ -1,4 +1,4 @@
-package com.englishlearning.aigeneration.videos.config;
+package com.englishlearning.aigeneration.common.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;

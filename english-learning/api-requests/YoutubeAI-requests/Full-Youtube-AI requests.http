@@ -3,7 +3,7 @@ POST http://localhost:8080/api/v1/ai/videos/generate-test
 Content-Type: application/json
 
 {
-  "youtubeUrl": "https://www.youtube.com/watch?v=vq2x7k_nofw",
+  "youtubeUrl": "https://www.youtube.com/watch?v=DsQMLrPdLf8",
   "title": "IELTS Practice Test - YouTube AI Generated",
   "description": "Bài kiểm tra trắc nghiệm tự động tạo từ transcript video YouTube",
   "testLevel": "B2",
