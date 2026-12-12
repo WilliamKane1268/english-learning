@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
 import type { TestSummaryResponse, SkillType, TestLevel, AccessLevel } from '@/types/test';
 import {
@@ -34,8 +34,15 @@ const LEVELS: { label: string; value: TestLevel | 'ALL' }[] = [
   { label: 'C2', value: 'C2' },
 ];
 
+const VALID_SKILLS: SkillType[] = ['LISTENING', 'READING', 'WRITING', 'SPEAKING'];
+
 export default function TestsPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const skillFromUrl = searchParams.get('skill')?.toUpperCase() as SkillType | undefined;
+  const initialSkill: SkillType | 'ALL' =
+    skillFromUrl && VALID_SKILLS.includes(skillFromUrl) ? skillFromUrl : 'ALL';
 
   const [tests, setTests] = useState<TestSummaryResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +50,7 @@ export default function TestsPage() {
 
   // Filters state
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [selectedSkill, setSelectedSkill] = useState<SkillType | 'ALL'>('ALL');
+  const [selectedSkill, setSelectedSkill] = useState<SkillType | 'ALL'>(initialSkill);
   const [selectedLevel, setSelectedLevel] = useState<TestLevel | 'ALL'>('ALL');
   const [selectedAccess, setSelectedAccess] = useState<AccessLevel | 'ALL'>('ALL');
 
@@ -52,6 +59,15 @@ export default function TestsPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const pageSize = 9;
+
+  // Sync URL ?skill=... when navigating from HomePage or browser history
+  useEffect(() => {
+    const paramSkill = searchParams.get('skill')?.toUpperCase() as SkillType | undefined;
+    const nextSkill: SkillType | 'ALL' =
+      paramSkill && VALID_SKILLS.includes(paramSkill) ? paramSkill : 'ALL';
+    setSelectedSkill(nextSkill);
+    setCurrentPage(0);
+  }, [searchParams]);
 
   const loadTests = useCallback(async () => {
     try {
@@ -146,8 +162,16 @@ export default function TestsPage() {
           <select
             value={selectedSkill}
             onChange={(e) => {
-              setSelectedSkill(e.target.value as SkillType | 'ALL');
+              const val = e.target.value as SkillType | 'ALL';
+              setSelectedSkill(val);
               setCurrentPage(0);
+              const nextParams = new URLSearchParams(searchParams);
+              if (val === 'ALL') {
+                nextParams.delete('skill');
+              } else {
+                nextParams.set('skill', val);
+              }
+              setSearchParams(nextParams, { replace: true });
             }}
             className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-hidden focus:border-indigo-500 text-xs cursor-pointer"
           >
@@ -215,6 +239,7 @@ export default function TestsPage() {
             setSelectedLevel('ALL');
             setSelectedAccess('ALL');
             setCurrentPage(0);
+            setSearchParams({}, { replace: true });
           }}
         />
       ) : (

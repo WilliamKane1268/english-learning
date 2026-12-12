@@ -80,6 +80,15 @@ export default function AiGeneratorPage() {
         questionCount: pdfQuestionCount,
       });
 
+      try {
+        const stored = JSON.parse(localStorage.getItem('el_pdf_generated_tests') || '[]');
+        if (Array.isArray(stored) && !stored.includes(res.id)) {
+          localStorage.setItem('el_pdf_generated_tests', JSON.stringify([...stored, res.id]));
+        }
+      } catch {
+        // ignore storage failure
+      }
+
       alert('Tạo bài kiểm tra AI từ file PDF thành công!');
       navigate(`/tests/${res.id}`);
     } catch (err: unknown) {

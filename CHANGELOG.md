@@ -1,5 +1,49 @@
 # CHANGELOG
 
+## [2026-12-05 - Cập nhật lần 5] - Sửa lỗi Admin Access Denied, Lỗi Active Menu Sidebar & Thêm Highlight lưu FlashCard sau khi nộp bài
+
+### 1. Đã sửa (Bug Fixes)
+- **Lỗi highlight nhầm cả 2 mục Sidebar "Quản lý Bài thi" & "Tạo Đề All-in-One ✨" (`AdminLayout.tsx`):**
+  - Thêm thuộc tính `end` cho toàn bộ `NavLink` trong Sidebar Admin để URL `/admin/tests/create` không khớp nhầm với `/admin/tests`.
+- **Lỗi `Access Denied` khi Admin tạo đề All-in-One (`client.ts`):**
+  - Nguyên nhân: Khi đăng nhập bằng Google OAuth2 (scope `openid`), Spring Security lưu `OAuth2AuthenticationToken` (không có `ROLE_ADMIN`) vào Session (`JSESSIONID`). Do Axios cấu hình `withCredentials: true`, trình duyệt gửi kèm cookie `JSESSIONID` khiến `JwtAuthenticationFilter` bỏ qua việc nạp lại JWT (`SecurityContextHolder` đã khác `null`), dẫn đến kiểm tra `.hasRole("ADMIN")` bị từ chối 403.
+  - Khắc phục: Đặt `withCredentials: false` trong `frontend/src/api/client.ts` để mọi API đều xác thực chuẩn qua header `Authorization: Bearer <token>`, nạp đúng quyền `ROLE_ADMIN` từ database.
+
+### 2. Tính năng mới: Highlight đoạn văn tạo FlashCard trực tiếp sau khi nộp bài (`TestResultPage.tsx`, `dictionary.ts`)
+- Bổ sung nút bật/tắt **"Highlight lưu FlashCard"** tại khung xem lại đoạn văn Reading / Transcript Listening ở trang kết quả bài thi.
+- Tự động tạo hoặc tái sử dụng **Thư mục FlashCard đặt tên theo chính tên bài thi** (`result.title`) mà người dùng vừa làm.
+- **Giới hạn & chống trùng lặp:**
+  - Chỉ lưu đoạn văn bản bôi đen có độ dài **tối đa 3 chữ** (dài hơn sẽ báo nhắc và không lưu).
+  - Chống trùng lặp cả khi người dùng bôi đen lại hoặc nhấn đúp 2 lần: kiểm tra không phân biệt hoa/thường với danh sách thẻ trong thư mục và khóa đồng thời trong khi đang lưu.
+- **Tự động điền dữ liệu trên Frontend:** Tự trích xuất câu ví dụ chứa từ đó ngay từ đoạn văn bài thi, đồng thời tra nghĩa tiếng Việt và audio phát âm (qua API công khai miễn phí, có fallback an toàn nếu offline).
+- Tô sáng các từ đã lưu trong đoạn văn (`<mark>`) và hiển thị danh sách từ đã lưu kèm liên kết mở thẳng tới thư mục FlashCard.
+
+### 3. Kiểm thử
+- Chạy `cd frontend; cmd /c "npm run build"` (`tsc -b && vite build`) thành công (**exit code 0**).
+
+## [2026-12-04 - Cập nhật lần 4] - Tách 4 giao diện phòng thi riêng biệt, Thống nhất thang điểm 10, Sửa Trang Kết Quả & Bộ lọc URL
+
+### 1. Đã sửa (Bug Fixes)
+- **Trang Kết quả bài thi (`TestResultPage.tsx`):**
+  - Hiển thị đầy đủ đáp án đúng và lựa chọn của người dùng cho câu hỏi dạng `TRUE_FALSE_NOT_GIVEN`, `FILL_IN_THE_BLANK` và `OPEN_ENDED` (Speaking/Writing).
+  - Bổ sung khung đối chiếu **Nội dung bài đọc (Reading Passage)**, **Transcript bài nghe (Listening - mở khóa sau khi nộp bài)**, và **Đề bài Writing/Speaking** ngay phía trên danh sách đáp án chi tiết.
+- **Lọc kỹ năng qua URL tại trang danh sách bài thi (`TestsPage.tsx`, `HomePage.tsx`):**
+  - Đồng bộ `useSearchParams()` với bộ lọc `selectedSkill` để khi bấm vào *Xem đề Listening*, *Xem đề Reading*, *Xem đề Writing*, *Xem đề Speaking* (`/tests?skill=...`), danh sách tự động lọc đúng kỹ năng tương ứng.
+- **Thống nhất thang điểm 10 trên toàn hệ thống (`TestResultPage.tsx`, `HistoryPage.tsx`, `DashboardPage.tsx`, `data.sql`):**
+  - Backend chấm theo thang điểm 10 (`correctAnswers * 10.0 / totalQuestions`), sửa toàn bộ hiển thị `/ 100` cũ sang `/ 10` và ngưỡng đạt `>= 5.0`, đồng thời cập nhật dữ liệu mẫu `test_result` (`75.00` → `7.50`) và bổ sung đáp án mẫu cho các câu hỏi Speaking/Writing trong `data.sql`.
+
+### 2. Nâng cấp Giao diện 4 Phòng Thi Riêng Biệt & AI Generator (`TestAttemptPage.tsx` & `components/test/exam/*`)
+- **Bỏ nút "Highlight nội dung"** và thay bằng nút **"Hiển thị nội dung"** chỉ xuất hiện và hoạt động đối với bài thi trắc nghiệm tạo từ **tài liệu PDF/Documents** (mặc định ẩn đoạn văn, bật lên sẽ hiển thị văn bản trích xuất để đối chiếu).
+- **Reading (`ReadingExamLayout.tsx`):** Chia cột Reading Passage bên trái, câu hỏi bên phải theo từng Passage, và thanh điều hướng/đếm giờ bên phải.
+- **Listening (`ListeningExamLayout.tsx`):**
+  - Bài Listening chuẩn: Chia bố cục **8 : 2** (80% thanh phát Audio + câu hỏi, 20% thanh điều hướng & thời gian), **ẩn hoàn toàn transcript trong lúc làm bài** và chỉ mở khóa transcript ở trang kết quả sau khi nộp bài.
+  - Bài kiểm tra AI tạo từ **YouTube Video**: Nhúng trực tiếp trình phát Video YouTube ở cột bên trái thay cho ô transcript, giúp người học xem/nghe video và trả lời câu hỏi song song.
+- **Writing (`WritingExamLayout.tsx`):** Giao diện Writing Studio riêng biệt hiển thị Đề bài & tiêu chí chấm điểm bên trái, trình soạn thảo bài viết đếm số từ/ký tự theo thời gian thực ở giữa và thanh quản lý tiến độ bên phải.
+- **Speaking (`SpeakingExamLayout.tsx`):** Giao diện Speaking Studio riêng biệt hỗ trợ đọc to câu hỏi (SpeechSynthesis), ghi âm giọng nói trực tiếp (`MediaRecorder`), nhận diện giọng nói sang văn bản (`SpeechRecognition` nếu trình duyệt hỗ trợ) và lưu transcript câu trả lời.
+
+### 3. Kiểm thử
+- Chạy `cd frontend; cmd /c "npm run build"` thành công (`tsc -b && vite build`, **exit code 0**).
+
 ## [2026-11-28 - Cập nhật lần 3] - Nâng cấp Giao diện thi chuẩn Cambridge IELTS, Trang tạo đề All-In-One và Sửa Access Denied Admin
 
 ### 1. Đã sửa & Cấu hình (Bug Fixes & Config)

@@ -124,7 +124,7 @@ export default function HistoryPage() {
                     <td className="py-4 px-6">
                       {item.score !== null ? (
                         <span className="font-black text-indigo-600 text-base">
-                          {item.score.toFixed(1)} <span className="text-xs text-slate-400 font-normal">/ 100</span>
+                          {item.score.toFixed(1)} <span className="text-xs text-slate-400 font-normal">/ 10</span>
                         </span>
                       ) : (
                         <span className="text-xs text-slate-400 italic">Đang làm</span>

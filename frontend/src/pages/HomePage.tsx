@@ -147,7 +147,12 @@ export default function HomePage() {
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
               Luyện viết bài luận, phân tích biểu đồ và tóm tắt đoạn văn với bộ đếm từ trực tiếp.
             </p>
-            <span className="text-xs font-bold text-slate-400">Đang hoàn thiện</span>
+            <Link
+              to="/tests?skill=WRITING"
+              className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1"
+            >
+              Xem đề Writing <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {/* Speaking */}
@@ -159,7 +164,12 @@ export default function HomePage() {
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
               Luyện phản xạ giao tiếp theo chủ đề Part 1 - 2 - 3 với các câu hỏi mở chuyên sâu.
             </p>
-            <span className="text-xs font-bold text-slate-400">Đang hoàn thiện</span>
+            <Link
+              to="/tests?skill=SPEAKING"
+              className="text-xs font-bold text-rose-600 hover:text-rose-700 inline-flex items-center gap-1"
+            >
+              Xem đề Speaking <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>

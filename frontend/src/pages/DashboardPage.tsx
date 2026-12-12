@@ -173,7 +173,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-4">
                       <div className="text-right">
                         <span className="text-sm font-black text-slate-900">
-                          {item.score !== null ? `${item.score} đ` : 'Chưa chấm'}
+                          {item.score !== null ? `${item.score.toFixed(1)} / 10` : 'Chưa chấm'}
                         </span>
                         <p className="text-[11px] text-slate-400">
                           {item.correctAnswers}/{item.totalQuestions} đúng

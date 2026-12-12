@@ -61,28 +61,28 @@ INSERT INTO question (id, question_content, correct_answer, order_index, test_co
 ('00000000-0000-0000-0000-000000000316', 'Approximately what time will the group return to Trafalgar Square?', '00000000-0000-0000-0000-000000000448', 4, '00000000-0000-0000-0000-000000000204'),
 
 -- TEST 103 - PART 1: PROFESSIONAL LIFE
-('00000000-0000-0000-0000-000000000317', 'Describe your current job or field of study and explain why you chose it.', NULL, 1, '00000000-0000-0000-0000-000000000205'),
-('00000000-0000-0000-0000-000000000318', 'What are your main responsibilities during a typical working or studying day?', NULL, 2, '00000000-0000-0000-0000-000000000205'),
-('00000000-0000-0000-0000-000000000319', 'Do you prefer working independently or as part of a team? Why?', NULL, 3, '00000000-0000-0000-0000-000000000205'),
-('00000000-0000-0000-0000-000000000320', 'What professional skill would you most like to improve in the future?', NULL, 4, '00000000-0000-0000-0000-000000000205'),
+('00000000-0000-0000-0000-000000000317', 'Describe your current job or field of study and explain why you chose it.', 'I am currently working/studying in software engineering because I enjoy solving practical problems with technology and building useful applications.', 1, '00000000-0000-0000-0000-000000000205'),
+('00000000-0000-0000-0000-000000000318', 'What are your main responsibilities during a typical working or studying day?', 'My daily responsibilities include attending team meetings, writing and reviewing code or completing coursework, and collaborating to meet deadlines.', 2, '00000000-0000-0000-0000-000000000205'),
+('00000000-0000-0000-0000-000000000319', 'Do you prefer working independently or as part of a team? Why?', 'I enjoy a balance of both: working independently helps me focus deeply on complex tasks, while teamwork allows sharing ideas and solving problems faster.', 3, '00000000-0000-0000-0000-000000000205'),
+('00000000-0000-0000-0000-000000000320', 'What professional skill would you most like to improve in the future?', 'I would like to strengthen my public speaking and technical leadership skills so I can present ideas clearly and mentor junior colleagues effectively.', 4, '00000000-0000-0000-0000-000000000205'),
 
 -- TEST 103 - PART 2: WORK-LIFE BALANCE
-('00000000-0000-0000-0000-000000000321', 'Describe a situation in which you successfully balanced work or study with your personal life.', NULL, 1, '00000000-0000-0000-0000-000000000206'),
-('00000000-0000-0000-0000-000000000322', 'What responsibilities did you have during that period?', NULL, 2, '00000000-0000-0000-0000-000000000206'),
-('00000000-0000-0000-0000-000000000323', 'What challenges did you experience while managing your schedule?', NULL, 3, '00000000-0000-0000-0000-000000000206'),
-('00000000-0000-0000-0000-000000000324', 'What did you learn from that experience about maintaining a healthy work-life balance?', NULL, 4, '00000000-0000-0000-0000-000000000206'),
+('00000000-0000-0000-0000-000000000321', 'Describe a situation in which you successfully balanced work or study with your personal life.', 'During my final university project, I created a strict daily schedule that dedicated mornings to research and evenings to exercise and family time.', 1, '00000000-0000-0000-0000-000000000206'),
+('00000000-0000-0000-0000-000000000322', 'What responsibilities did you have during that period?', 'I had to complete weekly project milestones, prepare for final exams, and still take care of household duties and personal health.', 2, '00000000-0000-0000-0000-000000000206'),
+('00000000-0000-0000-0000-000000000323', 'What challenges did you experience while managing your schedule?', 'The biggest challenge was avoiding burnout when multiple deadlines overlapped, requiring me to prioritize tasks and limit unnecessary distractions.', 3, '00000000-0000-0000-0000-000000000206'),
+('00000000-0000-0000-0000-000000000324', 'What did you learn from that experience about maintaining a healthy work-life balance?', 'I learned that consistent rest and personal hobbies actually boost productivity and prevent stress in the long term.', 4, '00000000-0000-0000-0000-000000000206'),
 
 -- TEST 104 - PART 1: ADVANTAGES AND DISADVANTAGES
-('00000000-0000-0000-0000-000000000325', 'What is one major advantage of online education mentioned in the passage?', NULL, 1, '00000000-0000-0000-0000-000000000207'),
-('00000000-0000-0000-0000-000000000326', 'How do digital learning platforms help students access educational materials?', NULL, 2, '00000000-0000-0000-0000-000000000207'),
-('00000000-0000-0000-0000-000000000327', 'What difficulties might students experience when studying online?', NULL, 3, '00000000-0000-0000-0000-000000000207'),
-('00000000-0000-0000-0000-000000000328', 'Do you think the advantages of online education outweigh its disadvantages? Explain your opinion.', NULL, 4, '00000000-0000-0000-0000-000000000207'),
+('00000000-0000-0000-0000-000000000325', 'What is one major advantage of online education mentioned in the passage?', 'Students can access learning materials from almost anywhere at their convenience.', 1, '00000000-0000-0000-0000-000000000207'),
+('00000000-0000-0000-0000-000000000326', 'How do digital learning platforms help students access educational materials?', 'They offer recorded lectures, interactive exercises, and online communication with teachers.', 2, '00000000-0000-0000-0000-000000000207'),
+('00000000-0000-0000-0000-000000000327', 'What difficulties might students experience when studying online?', 'Some students struggle to stay motivated without face-to-face interaction or face technical issues and limited internet access.', 3, '00000000-0000-0000-0000-000000000207'),
+('00000000-0000-0000-0000-000000000328', 'Do you think the advantages of online education outweigh its disadvantages? Explain your opinion.', 'Yes, flexibility and wider access to resources outweigh the drawbacks when learners build strong self-discipline and reliable internet setups.', 4, '00000000-0000-0000-0000-000000000207'),
 
 -- TEST 104 - PART 2: OPINION ESSAY
-('00000000-0000-0000-0000-000000000329', 'What are the main reasons some people believe technology could replace traditional classrooms?', NULL, 1, '00000000-0000-0000-0000-000000000208'),
-('00000000-0000-0000-0000-000000000330', 'What advantages do traditional classrooms provide that online learning may not offer?', NULL, 2, '00000000-0000-0000-0000-000000000208'),
-('00000000-0000-0000-0000-000000000331', 'How can technology improve communication between teachers and students?', NULL, 3, '00000000-0000-0000-0000-000000000208'),
-('00000000-0000-0000-0000-000000000332', 'Do you believe traditional classrooms will remain important in the future? Give reasons and examples.', NULL, 4, '00000000-0000-0000-0000-000000000208');
+('00000000-0000-0000-0000-000000000329', 'What are the main reasons some people believe technology could replace traditional classrooms?', 'Technology has already transformed how students access information anytime and communicate quickly with teachers through digital platforms.', 1, '00000000-0000-0000-0000-000000000208'),
+('00000000-0000-0000-0000-000000000330', 'What advantages do traditional classrooms provide that online learning may not offer?', 'Traditional classrooms provide direct face-to-face interaction, teamwork collaboration, and immediate feedback from teachers.', 2, '00000000-0000-0000-0000-000000000208'),
+('00000000-0000-0000-0000-000000000331', 'How can technology improve communication between teachers and students?', 'Online tools enable instant messaging, recorded feedback, discussion forums, and virtual office hours outside regular class time.', 3, '00000000-0000-0000-0000-000000000208'),
+('00000000-0000-0000-0000-000000000332', 'Do you believe traditional classrooms will remain important in the future? Give reasons and examples.', 'Yes, traditional classrooms will remain essential because social interaction and hands-on mentorship cannot be fully replaced by screens.', 4, '00000000-0000-0000-0000-000000000208');
 
 -- 5. QUESTION OPTION (48 OPTIONS - 4 PER MULTIPLE_CHOICE QUESTION)
 INSERT INTO question_option (id, option_content, order_index, question_id) VALUES
@@ -163,7 +163,7 @@ INSERT INTO question_option (id, option_content, order_index, question_id) VALUE
 
 -- 6. TEST RESULT
 INSERT INTO test_result (id, account_id, test_id, score, correct_answers, total_questions, status, started_at, completed_at) VALUES
-('00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', 75.00, 6, 8, 'COMPLETED', TIMESTAMP '2026-11-20 09:00:00', TIMESTAMP '2026-11-20 09:25:00'),
+('00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101', 7.50, 6, 8, 'COMPLETED', TIMESTAMP '2026-11-20 09:00:00', TIMESTAMP '2026-11-20 09:25:00'),
 ('00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000103', NULL, 1, 8, 'IN_PROGRESS', TIMESTAMP '2026-11-24 14:00:00', NULL);
 
 -- 7. USER ANSWER
