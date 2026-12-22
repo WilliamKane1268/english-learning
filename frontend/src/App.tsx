@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import ProtectedRoute from '@/routes/ProtectedRoute';
 
 // Layouts
@@ -36,32 +37,40 @@ import AdminQuestionOptionsPage from '@/pages/admin/AdminQuestionOptionsPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* Public Auth Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            {/* Public Auth Routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
 
-          {/* Exam room uses distraction-free layout (protected) */}
-          <Route
-            path="/tests/:testId/exam/:resultId"
-            element={
-              <ProtectedRoute>
-                <TestAttemptPage />
-              </ProtectedRoute>
-            }
-          />
+            {/* Exam room uses distraction-free layout (protected) */}
+            <Route
+              path="/tests/:testId/exam/:resultId"
+              element={
+                <ProtectedRoute>
+                  <TestAttemptPage />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Main Layout containing Public & Protected Routes */}
-          <Route element={<MainLayout />}>
-            {/* Public Accessible Pages */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/tests" element={<TestsPage />} />
-            <Route path="/tests/:testId" element={<TestDetailPage />} />
-            <Route path="/ai-generator" element={<AiGeneratorPage />} />
+            {/* Main Layout containing Public & Protected Routes */}
+            <Route element={<MainLayout />}>
+              {/* Public Accessible Pages */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/tests" element={<TestsPage />} />
+              <Route path="/tests/:testId" element={<TestDetailPage />} />
 
-            {/* User Protected Routes */}
+              {/* User Protected Routes */}
+              <Route
+                path="/ai-generator"
+                element={
+                  <ProtectedRoute>
+                    <AiGeneratorPage />
+                  </ProtectedRoute>
+                }
+              />
             <Route
               path="/dashboard"
               element={
@@ -141,8 +150,9 @@ export default function App() {
           {/* 404 Route */}
           <Route path="/404" element={<NotFoundPage />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

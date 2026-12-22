@@ -241,7 +241,7 @@ export default function HomePage() {
           <div className="pt-2">
             <Link
               to="/ai-generator"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-lg transition-transform active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-white text-slate-900 dark:text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-lg transition-transform active:scale-95"
             >
               <span>Thử tạo đề AI ngay</span>
               <ArrowRight className="w-4 h-4" />

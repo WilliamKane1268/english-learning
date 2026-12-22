@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
 import { testAttemptApi } from '@/api/testAttemptApi';
 import { useAuth } from '@/context/AuthContext';
@@ -13,6 +13,7 @@ import {
   Volume2,
   AlertTriangle,
   Lock,
+  LogIn,
 } from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
@@ -21,7 +22,8 @@ import ConfirmationModal from '@/components/common/ConfirmationModal';
 export default function TestDetailPage() {
   const { testId } = useParams<{ testId: string }>();
   const navigate = useNavigate();
-  const { account, accountId } = useAuth();
+  const location = useLocation();
+  const { account, accountId, isAuthenticated } = useAuth();
 
   const [test, setTest] = useState<TestResponse | null>(null);
   const [contents, setContents] = useState<TestContentResponse[]>([]);
@@ -65,7 +67,11 @@ export default function TestDetailPage() {
   }, [testId]);
 
   const handleStartExam = async () => {
-    if (!testId || !accountId) return;
+    if (!isAuthenticated || !accountId) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    if (!testId) return;
 
     // Check VIP permission
     if (test?.accessLevel === 'VIP' && account?.subscriptionPlan !== 'VIP') {
@@ -164,7 +170,20 @@ export default function TestDetailPage() {
             </p>
           </div>
 
-          {isVipBlocked ? (
+          {!isAuthenticated ? (
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 flex items-center gap-2">
+                <Lock className="w-4 h-4" /> Yêu cầu đăng nhập để làm bài
+              </span>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => navigate('/login', { state: { from: location } })}
+              >
+                <LogIn className="w-4 h-4 mr-2" /> Đăng nhập để làm bài
+              </Button>
+            </div>
+          ) : isVipBlocked ? (
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 flex items-center gap-2">
                 <Lock className="w-4 h-4" /> Chỉ dành cho VIP

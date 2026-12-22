@@ -14,6 +14,7 @@ import { isDocumentAiTest } from '@/utils/youtube';
 import { AlertTriangle } from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ConfirmationModal from '@/components/common/ConfirmationModal';
+import ThemeToggle from '@/components/common/ThemeToggle';
 import ReadingExamLayout from '@/components/test/exam/ReadingExamLayout';
 import ListeningExamLayout from '@/components/test/exam/ListeningExamLayout';
 import WritingExamLayout from '@/components/test/exam/WritingExamLayout';
@@ -362,6 +363,7 @@ export default function TestAttemptPage() {
           {savingStatus === 'saved' && (
             <span className="text-xs text-emerald-600 font-medium">Đã lưu bài</span>
           )}
+          <ThemeToggle compact />
         </div>
       </header>
 

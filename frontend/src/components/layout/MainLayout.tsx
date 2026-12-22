@@ -15,29 +15,31 @@ import {
   BrainCircuit,
   Home,
   LogIn,
+  Lock,
 } from 'lucide-react';
 import { useState } from 'react';
+import ThemeToggle from '@/components/common/ThemeToggle';
 
 export default function MainLayout() {
   const { account, isAuthenticated, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navLinks = [
-    { to: '/', label: 'Trang chủ', icon: Home, end: true },
-    ...(isAuthenticated ? [{ to: '/dashboard', label: 'Bảng tiến độ', icon: LayoutDashboard }] : []),
-    { to: '/tests', label: 'Bài kiểm tra', icon: TestTube2 },
-    { to: '/ai-generator', label: 'AI Test Generator', icon: BrainCircuit },
+    { to: '/', label: 'Trang chủ', icon: Home, end: true, locked: false },
+    ...(isAuthenticated ? [{ to: '/dashboard', label: 'Bảng tiến độ', icon: LayoutDashboard, locked: false }] : []),
+    { to: '/tests', label: 'Bài kiểm tra', icon: TestTube2, locked: false },
+    { to: '/ai-generator', label: 'AI Test Generator', icon: BrainCircuit, locked: !isAuthenticated },
     ...(isAuthenticated
       ? [
-          { to: '/vocabulary', label: 'Từ vựng (SRS)', icon: BookMarked },
-          { to: '/history', label: 'Lịch sử làm bài', icon: Clock },
-          { to: '/profile', label: 'Hồ sơ cá nhân', icon: User },
+          { to: '/vocabulary', label: 'Từ vựng (SRS)', icon: BookMarked, locked: false },
+          { to: '/history', label: 'Lịch sử làm bài', icon: Clock, locked: false },
+          { to: '/profile', label: 'Hồ sơ cá nhân', icon: User, locked: false },
         ]
       : []),
   ];
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-800 font-sans antialiased">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -118,7 +120,7 @@ export default function MainLayout() {
 
         {/* Nav Links */}
         <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto pt-2">
-          {navLinks.map(({ to, label, icon: Icon, end }) => (
+          {navLinks.map(({ to, label, icon: Icon, end, locked }) => (
             <NavLink
               key={to}
               to={to}
@@ -128,7 +130,7 @@ export default function MainLayout() {
                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 group ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`
               }
             >
@@ -136,10 +138,15 @@ export default function MainLayout() {
                 <>
                   <Icon
                     className={`w-5 h-5 transition-transform duration-200 ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200'
                     }`}
                   />
                   <span className="flex-1">{label}</span>
+                  {locked && (
+                    <span title="Đăng nhập để sử dụng">
+                      <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    </span>
+                  )}
                   {isActive && <ChevronRight className="w-4 h-4 text-indigo-200" />}
                 </>
               )}
@@ -188,21 +195,23 @@ export default function MainLayout() {
       {/* Main content wrapper */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between">
+        <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
+
             {isAuthenticated && account ? (
               <div className="flex items-center gap-3">
-                <span className="text-xs sm:text-sm font-bold text-slate-700 hidden sm:inline">
+                <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hidden sm:inline">
                   {account.name}
                 </span>
                 <Link

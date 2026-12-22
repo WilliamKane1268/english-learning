@@ -37,6 +37,14 @@ public class FlashCardController {
         return ResponseEntity.status(204).body(null);
     }
 
+    @PatchMapping("/{cardId}/move")
+    public ResponseEntity<FlashCardResponse> moveFlashCard(
+            @RequestParam UUID accountId,
+            @PathVariable UUID cardId,
+            @RequestParam UUID targetFolderId){
+        return ResponseEntity.status(200).body(flashCardService.moveFlashCard(accountId, cardId, targetFolderId));
+    }
+
     @GetMapping("/search")
     public ResponseEntity<List<FlashCardResponse>> searchFlashCard(@RequestParam UUID accountId, @PathVariable UUID folderId, @RequestParam(required = false) String keyword){
         return ResponseEntity.status(200).body(flashCardService.searchFlashCard(accountId, folderId, keyword));

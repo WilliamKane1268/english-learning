@@ -2,7 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { vocabularyApi } from '@/api/vocabularyApi';
 import { useAuth } from '@/context/AuthContext';
-import type { FolderDetailResponse, FlashCardResponse, FlashCardCreateRequest } from '@/types/vocabulary';
+import type {
+  FolderDetailResponse,
+  FolderResponse,
+  FlashCardResponse,
+  FlashCardCreateRequest,
+} from '@/types/vocabulary';
 import {
   ArrowLeft,
   Plus,
@@ -13,6 +18,7 @@ import {
   Edit2,
   Calendar,
   Sparkles,
+  FolderInput,
 } from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
@@ -41,9 +47,12 @@ export default function FolderDetailPage() {
     imageUrl: '',
   });
 
-  // Edit card modal
+  // Edit / Move / Delete card modals
   const [editCard, setEditCard] = useState<FlashCardResponse | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<FlashCardResponse | null>(null);
+  const [moveCardTarget, setMoveCardTarget] = useState<FlashCardResponse | null>(null);
+  const [allFolders, setAllFolders] = useState<FolderResponse[]>([]);
+  const [targetFolderId, setTargetFolderId] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadFolderDetail = useCallback(async () => {
@@ -52,12 +61,14 @@ export default function FolderDetailPage() {
     try {
       setLoading(true);
       setError(null);
-      const [detail, cardList] = await Promise.all([
+      const [detail, cardList, folderList] = await Promise.all([
         vocabularyApi.getFolderById(accountId, folderId),
         vocabularyApi.getCards(accountId, folderId),
+        vocabularyApi.getFolders(accountId).catch(() => []),
       ]);
       setFolderDetail(detail);
       setCards(cardList || []);
+      setAllFolders(folderList || []);
     } catch (err: unknown) {
       console.error('Failed to load folder detail:', err);
       const apiErr = err as { message?: string };
@@ -134,6 +145,37 @@ export default function FolderDetailPage() {
       console.error('Failed to delete flashcard:', err);
       const apiErr = err as { message?: string };
       alert(apiErr?.message || 'Không thể xóa thẻ từ vựng.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const otherFolders = allFolders.filter((f) => f.id !== folderId);
+
+  const handleOpenMoveModal = (card: FlashCardResponse) => {
+    setMoveCardTarget(card);
+    setTargetFolderId(otherFolders[0]?.id || '');
+  };
+
+  const handleMoveCard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!folderId || !accountId || !moveCardTarget || !targetFolderId) return;
+
+    try {
+      setIsSubmitting(true);
+      await vocabularyApi.moveCard(accountId, folderId, moveCardTarget.id, targetFolderId);
+      setMoveCardTarget(null);
+      loadFolderDetail();
+    } catch (err: unknown) {
+      console.error('Failed to move flashcard:', err);
+      const apiErr = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      if (apiErr?.response?.status === 404 || apiErr?.response?.status === 405) {
+        alert(
+          'Chức năng Backend moveFlashCard đã có trong FlashCardServiceImpl nhưng chưa được mở endpoint trong FlashCardController.java. Vui lòng cho phép cập nhật Backend để kích hoạt.'
+        );
+      } else {
+        alert(apiErr?.response?.data?.message || apiErr?.message || 'Không thể chuyển thẻ sang folder khác.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -268,6 +310,15 @@ export default function FolderDetailPage() {
 
                   <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                     <button
+                      type="button"
+                      onClick={() => handleOpenMoveModal(card)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                      title="Chuyển sang folder khác"
+                    >
+                      <FolderInput className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setEditCard(card)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                       title="Chỉnh sửa từ"
@@ -275,6 +326,7 @@ export default function FolderDetailPage() {
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setDeleteTarget(card)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                       title="Xóa thẻ"
@@ -419,6 +471,60 @@ export default function FolderDetailPage() {
               </Button>
               <Button variant="primary" type="submit" isLoading={isSubmitting}>
                 Cập nhật
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Move FlashCard Modal */}
+      <Modal
+        isOpen={!!moveCardTarget}
+        onClose={() => setMoveCardTarget(null)}
+        title="Chuyển FlashCard sang Folder khác"
+      >
+        {moveCardTarget && (
+          <form onSubmit={handleMoveCard} className="space-y-4">
+            <p className="text-sm text-slate-600">
+              Chọn thư mục đích để di chuyển từ vựng{' '}
+              <strong className="text-slate-900">"{moveCardTarget.word}"</strong>:
+            </p>
+
+            {otherFolders.length === 0 ? (
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+                Bạn chưa có thư mục nào khác. Hãy tạo thêm một thư mục ở trang Quản lý Từ vựng trước khi di chuyển.
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Thư mục đích *
+                </label>
+                <select
+                  required
+                  value={targetFolderId}
+                  onChange={(e) => setTargetFolderId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold cursor-pointer"
+                >
+                  {otherFolders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.folderName} ({f.totalFlashCards} thẻ)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <Button variant="outline" type="button" onClick={() => setMoveCardTarget(null)} disabled={isSubmitting}>
+                Hủy
+              </Button>
+              <Button
+                variant="primary"
+                type="submit"
+                isLoading={isSubmitting}
+                disabled={otherFolders.length === 0 || !targetFolderId}
+              >
+                <FolderInput className="w-4 h-4 mr-1.5" /> Chuyển thẻ ngay
               </Button>
             </div>
           </form>

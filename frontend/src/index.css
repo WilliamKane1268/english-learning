@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -6,5 +7,85 @@
     color: #0f172a;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+
+  input,
+  textarea,
+  select {
+    color: #0f172a;
+  }
+
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    color: #f1f5f9;
+    background-color: #1e293b;
+    border-color: #334155;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #64748b;
+  }
+}
+
+/* Global Dark Mode consistency for neutral Tailwind surfaces & text across all pages */
+html.dark .bg-white:not([class*="dark:bg-"]) {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/80:not([class*="dark:bg-"]) {
+  background-color: #0b1120 !important;
+}
+
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .bg-slate-100\/80:not([class*="dark:bg-"]) {
+  background-color: #1e293b !important;
+}
+
+html.dark .text-slate-900:not([class*="dark:text-"]),
+html.dark .text-slate-950:not([class*="dark:text-"]) {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800:not([class*="dark:text-"]) {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-700:not([class*="dark:text-"]) {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600:not([class*="dark:text-"]) {
+  color: #94a3b8 !important;
+}
+
+html.dark .border-slate-100:not([class*="dark:border-"]),
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html.dark .border-slate-200\/70:not([class*="dark:border-"]),
+html.dark .border-slate-200\/80:not([class*="dark:border-"]),
+html.dark .border-slate-300:not([class*="dark:border-"]) {
+  border-color: #1e293b !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #1e293b !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover {
+  background-color: #1e293b !important;
 }

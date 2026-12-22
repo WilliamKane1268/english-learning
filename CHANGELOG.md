@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [2026-12-19 - Cập nhật lần 6] - Đồng nhất giao diện Sáng/Tối toàn hệ thống, Chuyển FlashCard giữa Folder & Chặn truy cập chưa đăng nhập
+
+### 1. Đã sửa (Bug Fixes & Theme Unification)
+- **Đồng nhất giao diện User & Admin và thêm nút chuyển Sáng / Tối (`ThemeContext.tsx`, `ThemeToggle.tsx`, `index.css`):**
+  - Tạo `ThemeContext` lưu chế độ `'light' | 'dark'` vào `localStorage` và đồng bộ class `.dark` trên toàn bộ cả giao diện Học viên (`MainLayout.tsx`), Phòng thi (`TestAttemptPage.tsx`) và Admin (`AdminLayout.tsx` + toàn bộ trang Admin).
+  - Thêm nút chuyển **Ban ngày / Ban đêm** trên thanh điều hướng ở User, Admin và Phòng thi.
+- **Sửa lỗi chữ tàng hình trắng-trên-trắng tại trang Tạo đề All-in-One (`AdminCreateTestPage.tsx`):**
+  - Thêm rõ màu chữ/nền `text-slate-900 dark:text-slate-100` và `bg-white dark:bg-slate-800` cho toàn bộ input, textarea, select và card trong `AdminCreateTestPage.tsx` (trước đây kế thừa `text-slate-100` từ `AdminLayout` tối trên nền `bg-white`).
+  - Đồng bộ lại toàn bộ 6 trang Admin (`AdminDashboardPage`, `AdminAccountsPage`, `AdminTestsPage`, `AdminTestContentsPage`, `AdminQuestionsPage`, `AdminQuestionOptionsPage`) theo chuẩn Light-first + `dark:`.
+
+### 2. Tính năng mới & Phân quyền
+- **Chuyển FlashCard sang Folder khác (`FlashCardController.java`, `vocabularyApi.ts`, `FolderDetailPage.tsx`):**
+  - Mở endpoint `PATCH /api/v1/flashcards/folders/{folderId}/cards/{cardId}/move` trong `FlashCardController.java` gọi `flashCardService.moveFlashCard(accountId, cardId, targetFolderId)`.
+  - Thêm nút **"Chuyển sang folder khác"** trên từng thẻ FlashCard và Modal chọn thư mục đích gọi API di chuyển thẻ (giữ nguyên toàn bộ tiến độ ôn tập SRS).
+- **Chặn người dùng chưa đăng nhập làm bài thi & dùng AI Test Generator (`App.tsx`, `MainLayout.tsx`, `TestDetailPage.tsx`, `AiGeneratorPage.tsx`):**
+  - Bọc route `/ai-generator` trong `<ProtectedRoute>` và hiển thị biểu tượng khóa trên Sidebar khi chưa đăng nhập.
+  - Tại `TestDetailPage.tsx`, người dùng chưa đăng nhập chỉ thấy nút **"Đăng nhập để làm bài"** và được chuyển hướng sang `/login` nếu cố bắt đầu thi.
+
+### 3. Kiểm thử
+- Chạy `cd english-learning; cmd /c "mvnw.cmd compile -DskipTests"` thành công (**BUILD SUCCESS**, exit code 0).
+- Chạy `cd frontend; cmd /c "npm run build"` (`tsc -b && vite build`) thành công (**exit code 0**).
+
 ## [2026-12-05 - Cập nhật lần 5] - Sửa lỗi Admin Access Denied, Lỗi Active Menu Sidebar & Thêm Highlight lưu FlashCard sau khi nộp bài
 
 ### 1. Đã sửa (Bug Fixes)

@@ -44,6 +44,18 @@ export const vocabularyApi = {
   deleteFlashCard: (accountId: string, folderId: string, cardId: string): Promise<void> =>
     apiClient.delete(`/api/v1/flashcards/folders/${folderId}/cards/${cardId}`, { params: { accountId } }).then(r => r.data),
 
+  moveFlashCard: (
+    accountId: string,
+    folderId: string,
+    cardId: string,
+    targetFolderId: string
+  ): Promise<FlashCardResponse> =>
+    apiClient
+      .patch<FlashCardResponse>(`/api/v1/flashcards/folders/${folderId}/cards/${cardId}/move`, null, {
+        params: { accountId, targetFolderId },
+      })
+      .then(r => r.data),
+
   searchFlashCards: (accountId: string, folderId: string, keyword?: string): Promise<FlashCardResponse[]> =>
     apiClient.get<FlashCardResponse[]>(`/api/v1/flashcards/folders/${folderId}/cards/search`, {
       params: { accountId, keyword },
@@ -72,6 +84,7 @@ export const vocabularyApi = {
   createCard(accountId: string, folderId: string, req: FlashCardCreateRequest) { return this.createFlashCard(accountId, folderId, req); },
   updateCard(accountId: string, folderId: string, cardId: string, req: FlashCardUpdateRequest) { return this.updateFlashCard(accountId, folderId, cardId, req); },
   deleteCard(accountId: string, folderId: string, cardId: string) { return this.deleteFlashCard(accountId, folderId, cardId); },
+  moveCard(accountId: string, folderId: string, cardId: string, targetFolderId: string) { return this.moveFlashCard(accountId, folderId, cardId, targetFolderId); },
   searchCards(accountId: string, folderId: string, keyword?: string) { return this.searchFlashCards(accountId, folderId, keyword); },
   getDueCards(accountId: string, folderId?: string) { return this.getDueFlashCards(accountId, folderId); },
   getDueCount(accountId: string) { return this.getDueFlashCardsCount(accountId); },

@@ -162,8 +162,8 @@ export default function AdminTestsPage() {
     <div className="space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Quản lý Đề kiểm tra</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Quản lý Đề kiểm tra</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Tạo mới, chỉnh sửa thông tin đề thi, thời lượng và mức độ truy cập (FREE / VIP).
           </p>
         </div>
@@ -179,9 +179,9 @@ export default function AdminTestsPage() {
       </div>
 
       {/* Search Toolbar */}
-      <div className="bg-slate-900 p-4 rounded-3xl border border-slate-800 shadow-lg">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder="Tìm kiếm bài thi theo tiêu đề..."
@@ -190,7 +190,7 @@ export default function AdminTestsPage() {
               setSearchKeyword(e.target.value);
               setCurrentPage(0);
             }}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white placeholder-slate-500 focus:outline-hidden focus:border-purple-500 text-sm font-medium"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-purple-500 text-sm font-medium"
           />
         </div>
       </div>
@@ -199,20 +199,20 @@ export default function AdminTestsPage() {
       {loading ? (
         <div className="min-h-[40vh] flex flex-col items-center justify-center">
           <LoadingSpinner size="lg" />
-          <p className="mt-4 text-sm font-semibold text-slate-400">Đang tải danh sách bài thi...</p>
+          <p className="mt-4 text-sm font-semibold text-slate-500 dark:text-slate-400">Đang tải danh sách bài thi...</p>
         </div>
       ) : (
-        <div className="bg-slate-900 rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
-          <div className="p-6 border-b border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-400">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span>
-              Tổng số bài thi: <strong className="text-white">{totalElements}</strong>
+              Tổng số bài thi: <strong className="text-slate-900 dark:text-white">{totalElements}</strong>
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm text-slate-300">
+            <table className="w-full text-left border-collapse text-sm text-slate-700 dark:text-slate-300">
               <thead>
-                <tr className="bg-slate-950/60 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <th className="py-4 px-6">Tên đề thi</th>
                   <th className="py-4 px-6">Kỹ năng</th>
                   <th className="py-4 px-6">Trình độ</th>
@@ -221,22 +221,22 @@ export default function AdminTestsPage() {
                   <th className="py-4 px-6 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60 font-medium">
                 {tests.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-800/40 transition-colors">
+                  <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-4 px-6">
-                      <span className="font-bold text-white block">{t.title}</span>
+                      <span className="font-bold text-slate-900 dark:text-white block">{t.title}</span>
                       <span className="text-[11px] text-slate-500 font-mono">ID: {t.id}</span>
                     </td>
                     <td className="py-4 px-6">
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30">
                         {t.skillType}
                       </span>
                     </td>
-                    <td className="py-4 px-6 text-xs font-semibold text-slate-300">{t.testLevel}</td>
-                    <td className="py-4 px-6 text-xs text-slate-400">
+                    <td className="py-4 px-6 text-xs font-semibold text-slate-700 dark:text-slate-300">{t.testLevel}</td>
+                    <td className="py-4 px-6 text-xs text-slate-500 dark:text-slate-400">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-500" />
+                        <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                         <span>{t.durationMinutes} phút</span>
                       </div>
                     </td>
@@ -244,8 +244,8 @@ export default function AdminTestsPage() {
                       <span
                         className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                           t.accessLevel === 'VIP'
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                            : 'bg-slate-800 text-slate-300'
+                            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {t.accessLevel}
@@ -256,7 +256,7 @@ export default function AdminTestsPage() {
                         <button
                           type="button"
                           onClick={() => navigate(`/admin/test-contents?testId=${t.id}`)}
-                          className="p-1.5 rounded-lg text-indigo-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                          className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-white hover:bg-indigo-50 dark:hover:bg-slate-800 cursor-pointer"
                           title="Quản lý Contents"
                         >
                           <Layers className="w-4 h-4" />
@@ -264,7 +264,7 @@ export default function AdminTestsPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(t)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                           title="Chỉnh sửa bài thi"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -272,7 +272,7 @@ export default function AdminTestsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(t)}
-                          className="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 cursor-pointer"
+                          className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                           title="Xóa bài thi"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -287,22 +287,22 @@ export default function AdminTestsPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="p-4 border-t border-slate-800 flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-400">
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
+              <span className="text-slate-500 dark:text-slate-400">
                 Trang {currentPage + 1} / {totalPages}
               </span>
               <div className="flex gap-2">
                 <button
                   disabled={currentPage === 0}
                   onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
                 >
                   Trước
                 </button>
                 <button
                   disabled={currentPage >= totalPages - 1}
                   onClick={() => setCurrentPage((p) => p + 1)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
                 >
                   Sau
                 </button>

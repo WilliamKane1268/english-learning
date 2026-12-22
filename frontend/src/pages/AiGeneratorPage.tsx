@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { aiGenerationApi } from '@/api/aiGenerationApi';
+import { useAuth } from '@/context/AuthContext';
 import type { TestLevel } from '@/types/test';
 import {
   Video,
@@ -15,6 +16,7 @@ const LEVELS: TestLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'BEGINNER', 'IN
 
 export default function AiGeneratorPage() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'youtube' | 'pdf'>('youtube');
 
   // YouTube Form state
@@ -36,6 +38,10 @@ export default function AiGeneratorPage() {
 
   const handleYoutubeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
     if (!youtubeUrl.trim() || !youtubeTitle.trim()) {
       alert('Vui lòng nhập đầy đủ URL YouTube và tiêu đề bài thi.');
       return;
@@ -65,6 +71,10 @@ export default function AiGeneratorPage() {
 
   const handlePdfSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
     if (!pdfFile || !pdfTitle.trim()) {
       alert('Vui lòng chọn file PDF và nhập tiêu đề bài thi.');
       return;
