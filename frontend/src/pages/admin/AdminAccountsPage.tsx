@@ -32,6 +32,7 @@ export default function AdminAccountsPage() {
   const [unbanTarget, setUnbanTarget] = useState<AccountResponse | null>(null);
   const [subscribingTarget, setSubscribingTarget] = useState<AccountResponse | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan>('VIP');
+  const [vipDays, setVipDays] = useState<number>(30);
   const [actionLoading, setActionLoading] = useState(false);
 
   const loadAccounts = useCallback(async () => {
@@ -110,11 +111,20 @@ export default function AdminAccountsPage() {
     e.preventDefault();
     if (!subscribingTarget) return;
 
+    const parsedDays = Math.floor(Number(vipDays));
+    if (selectedPlan === 'VIP' && (!Number.isFinite(parsedDays) || parsedDays < 1)) {
+      alert('Vui lòng nhập số ngày hợp lệ (>= 1).');
+      return;
+    }
+
     try {
       setActionLoading(true);
-      const now = new Date();
-      // VIP plan expires in 30 days
-      const expireDate = selectedPlan === 'VIP' ? new Date(now.setDate(now.getDate() + 30)).toISOString() : null;
+      let expireDate: string | null = null;
+      if (selectedPlan === 'VIP') {
+        const target = new Date(Date.now() + parsedDays * 24 * 60 * 60 * 1000);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        expireDate = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}:${pad(target.getSeconds())}`;
+      }
 
       await accountApi.changeSubscriptionPlan(subscribingTarget.id, {
         subscriptionPlan: selectedPlan,
@@ -239,6 +249,7 @@ export default function AdminAccountsPage() {
                         onClick={() => {
                           setSubscribingTarget(acc);
                           setSelectedPlan(acc.subscriptionPlan);
+                          setVipDays(30);
                         }}
                         className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 cursor-pointer"
                         title="Đổi gói VIP"
@@ -412,15 +423,57 @@ export default function AdminAccountsPage() {
                   onClick={() => setSelectedPlan('VIP')}
                   className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
                     selectedPlan === 'VIP'
-                      ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-bold'
-                      : 'border-slate-200 text-slate-700'
+                      ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 font-bold'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  <span className="block text-sm">Gói VIP (+30 ngày)</span>
+                  <span className="block text-sm">Gói VIP (Tùy chọn số ngày)</span>
                   <span className="text-[11px] text-slate-400 font-normal">Mở toàn bộ đề</span>
                 </button>
               </div>
             </div>
+
+            {selectedPlan === 'VIP' && (
+              <div className="space-y-2.5 p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
+                <label className="block text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  Số ngày sử dụng gói VIP *
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="number"
+                    min={1}
+                    max={3650}
+                    required
+                    value={vipDays}
+                    onChange={(e) => setVipDays(parseInt(e.target.value, 10) || 1)}
+                    className="w-32 px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-hidden focus:ring-2 focus:ring-amber-400"
+                  />
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    ngày (hết hạn:{' '}
+                    <strong className="text-slate-900 dark:text-white">
+                      {new Date(Date.now() + Math.max(1, vipDays) * 24 * 60 * 60 * 1000).toLocaleDateString('vi-VN')}
+                    </strong>
+                    )
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {[7, 30, 90, 180, 365].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setVipDays(preset)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                        vipDays === preset
+                          ? 'bg-amber-500 text-white border-amber-500'
+                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                      }`}
+                    >
+                      {preset} ngày
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
               <Button variant="outline" onClick={() => setSubscribingTarget(null)} disabled={actionLoading}>

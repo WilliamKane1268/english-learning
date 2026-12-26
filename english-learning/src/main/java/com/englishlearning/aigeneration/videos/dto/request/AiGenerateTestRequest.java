@@ -21,6 +21,8 @@ public class AiGenerateTestRequest {
     @Max(10)
     private int questionCount;
 
+    private String transcript;
+
     public String getYoutubeUrl() {
         return youtubeUrl;
     }
@@ -59,5 +61,13 @@ public class AiGenerateTestRequest {
 
     public void setQuestionCount(int questionCount) {
         this.questionCount = questionCount;
+    }
+
+    public String getTranscript() {
+        return transcript;
+    }
+
+    public void setTranscript(String transcript) {
+        this.transcript = transcript;
     }
 }

@@ -36,6 +36,9 @@ export default function AdminQuestionOptionsPage() {
   const [options, setOptions] = useState<QuestionOptionResponse[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Direct single-answer edit state for FILL_IN_THE_BLANK
+  const [fillAnswerInput, setFillAnswerInput] = useState<string>('');
+
   // Modal create/edit
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
   const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
@@ -227,6 +230,36 @@ export default function AdminQuestionOptionsPage() {
   const isTrueFalseOrOpenEnded =
     activeContent?.questionType === 'TRUE_FALSE_NOT_GIVEN' ||
     activeContent?.questionType === 'OPEN_ENDED';
+  const isFillInTheBlank = activeContent?.questionType === 'FILL_IN_THE_BLANK';
+
+  useEffect(() => {
+    setFillAnswerInput(questionDetail?.correctAnswer || '');
+  }, [questionDetail]);
+
+  const handleSaveFillBlankAnswer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeQuestionId || !questionDetail) return;
+    if (!fillAnswerInput.trim()) {
+      alert('Vui lòng nhập đáp án đúng.');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await testApi.updateQuestion(activeQuestionId, {
+        questionContent: questionDetail.questionContent,
+        correctAnswer: fillAnswerInput.trim(),
+        orderIndex: questionDetail.orderIndex,
+      });
+      alert('Đã cập nhật đáp án đúng cho câu hỏi điền từ thành công!');
+      loadOptions();
+    } catch (err) {
+      console.error('Failed to update fill-in-the-blank answer:', err);
+      alert('Không thể cập nhật đáp án đúng.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
@@ -240,13 +273,15 @@ export default function AdminQuestionOptionsPage() {
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          onClick={handleOpenCreate}
-          disabled={!activeQuestionId || isTrueFalseOrOpenEnded}
-        >
-          <Plus className="w-4 h-4 mr-2" /> Thêm Phương án
-        </Button>
+        {!isFillInTheBlank && (
+          <Button
+            variant="primary"
+            onClick={handleOpenCreate}
+            disabled={!activeQuestionId || isTrueFalseOrOpenEnded}
+          >
+            <Plus className="w-4 h-4 mr-2" /> Thêm Phương án
+          </Button>
+        )}
       </div>
 
       {/* Hierarchy Navigation Bar */}
@@ -317,14 +352,26 @@ export default function AdminQuestionOptionsPage() {
         </div>
       )}
 
+      {/* Notice if questionType is FILL_IN_THE_BLANK */}
+      {isFillInTheBlank && (
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm flex items-center gap-3">
+          <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>
+            Phần thi dạng <strong>FILL_IN_THE_BLANK</strong> chỉ chấp nhận <strong>1 đáp án đúng duy nhất</strong>. Không thể thêm phương án mới — bạn chỉ có thể chỉnh sửa trực tiếp nội dung đáp án đúng bên dưới.
+          </span>
+        </div>
+      )}
+
       {/* Active Question Info Card */}
       {questionDetail && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-            Nội dung câu hỏi đang chọn:
-          </span>
-          <p className="mt-2 text-base text-slate-900 dark:text-white font-medium">{questionDetail.questionContent}</p>
-          <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+              Nội dung câu hỏi đang chọn:
+            </span>
+            <p className="mt-2 text-base text-slate-900 dark:text-white font-medium">{questionDetail.questionContent}</p>
+          </div>
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div>
               <span>UUID câu hỏi: </span>
               <code className="text-purple-700 dark:text-purple-300 font-mono bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-md border border-purple-200 dark:border-purple-800/40">
@@ -338,6 +385,29 @@ export default function AdminQuestionOptionsPage() {
               </div>
             )}
           </div>
+
+          {isFillInTheBlank && (
+            <form onSubmit={handleSaveFillBlankAnswer} className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                  Chỉnh sửa đáp án đúng (duy nhất)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fillAnswerInput}
+                  onChange={(e) => setFillAnswerInput(e.target.value)}
+                  placeholder="Nhập nội dung đáp án đúng..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-hidden focus:border-purple-500"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button variant="primary" type="submit" isLoading={submitting}>
+                  Lưu đáp án đúng
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
       )}
 
@@ -360,6 +430,8 @@ export default function AdminQuestionOptionsPage() {
               <HelpCircle className="w-10 h-10 mx-auto mb-2 text-slate-400 dark:text-slate-600" />
               {isTrueFalseOrOpenEnded
                 ? `Câu hỏi kiểu ${activeContent?.questionType} không sử dụng Question Options.`
+                : isFillInTheBlank
+                ? 'Câu hỏi kiểu FILL_IN_THE_BLANK chỉ sử dụng 1 đáp án đúng duy nhất (chỉnh sửa ở ô phía trên).'
                 : 'Chưa có phương án nào cho câu hỏi này. Bấm nút "Thêm Phương án" để tạo lựa chọn.'}
             </div>
           ) : (
@@ -418,17 +490,21 @@ export default function AdminQuestionOptionsPage() {
                         type="button"
                         onClick={() => handleOpenEdit(opt)}
                         className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        title="Chỉnh sửa nội dung"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(opt)}
-                        className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {!isFillInTheBlank && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(opt)}
+                          className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          title="Xóa phương án"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

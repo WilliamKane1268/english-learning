@@ -7,6 +7,7 @@ export interface AiGenerateYoutubeRequest {
   description: string;
   testLevel: TestLevel;
   questionCount: number;
+  transcript?: string;
 }
 
 export interface AiGeneratePdfRequest {

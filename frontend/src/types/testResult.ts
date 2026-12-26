@@ -10,6 +10,9 @@ export interface TestResultResponse {
   status: TestResultStatus;
   startedAt: string;
   completedAt: string | null;
+  accountId?: string;
+  accountName?: string;
+  accountEmail?: string;
 }
 
 export interface QuestionResultDetailResponse {

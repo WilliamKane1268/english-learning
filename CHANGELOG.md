@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [2026-12-26 - Cập nhật lần 7] - Chỉnh sửa FILL_IN_THE_BLANK, Xuất kết quả làm bài CSV, Tùy chỉnh số ngày VIP & Transcript dự phòng AI YouTube (Frontend)
+
+### 1. Đã hoàn thành (Frontend)
+- **Quản lý Phương án (`AdminQuestionOptionsPage.tsx`):**
+  - Đối với dạng `FILL_IN_THE_BLANK`, ẩn nút **Thêm Phương án** và nút **Xóa phương án**; bổ sung form chỉnh sửa trực tiếp **1 đáp án đúng duy nhất** (`question.correctAnswer`).
+- **Quản lý Đề kiểm tra (`AdminTestsPage.tsx`):**
+  - Xóa nút **Tạo nhanh (Metadata)** và hàm `handleOpenCreate`.
+  - Bổ sung nút **Xuất bản lưu kết quả làm bài (CSV)** gọi API có sẵn `GET /api/v1/admin/tests/{testId}/results`.
+- **Quản lý Tài khoản (`AdminAccountsPage.tsx`):**
+  - Cho phép nhập tùy ý số ngày gói hội viên **VIP** (kèm preset nhanh 7 / 30 / 90 / 180 / 365 ngày) và tự tính ngày hết hạn định dạng `LocalDateTime` tương thích Backend.
+- **AI Test Generator (`aiGenerationApi.ts`, `AiGeneratorPage.tsx`):**
+  - Bổ sung ô nhập **Nội dung Transcript dự phòng (tùy chọn)** trong tab YouTube Video và gửi kèm trường `transcript` lên API.
+
+### 2. Đã hoàn thành (Backend + đồng bộ Frontend)
+- **YouTube AI fallback transcript (`AiGenerateTestRequest.java`, `AiGenerationVideoServiceImpl.java`):**
+  - Thêm trường tùy chọn `transcript` vào `AiGenerateTestRequest`.
+  - Bọc `youtubeTranscriptService.getYoutubeTranscript(id)` trong `try/catch`; khi lấy transcript tự động thất bại hoặc rỗng, nếu người dùng có nhập `transcript` thì sử dụng làm transcript để sinh đề.
+- **Xuất kết quả làm bài kèm thông tin học viên (`TestResultResponse.java`, `TestResultMapper.java`, `testResult.ts`, `AdminTestsPage.tsx`):**
+  - Thêm `accountId`, `accountName`, `accountEmail` vào `TestResultResponse` và map từ `testResult.getAccount()` trong `TestResultMapper.toTestResultResponse(...)`.
+  - Cập nhật file CSV xuất kết quả tại `AdminTestsPage.tsx` bổ sung các cột `Account ID`, `Tên học viên`, `Email học viên`.
+
+### 3. Kiểm thử
+- Backend: `cd english-learning; cmd /c "mvnw.cmd compile -DskipTests"` → **BUILD SUCCESS** (163 file Java, exit code 0).
+- Frontend: `cd frontend; cmd /c "npm run build"` → **✓ built in 4.86s** (exit code 0).
+
 ## [2026-12-19 - Cập nhật lần 6] - Đồng nhất giao diện Sáng/Tối toàn hệ thống, Chuyển FlashCard giữa Folder & Chặn truy cập chưa đăng nhập
 
 ### 1. Đã sửa (Bug Fixes & Theme Unification)

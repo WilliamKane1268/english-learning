@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { testApi } from '@/api/testApi';
+import { testResultApi } from '@/api/testResultApi';
 import type {
   TestSummaryResponse,
   TestCreateRequest,
@@ -9,12 +10,12 @@ import type {
   AccessLevel,
 } from '@/types/test';
 import {
-  Plus,
   Search,
   Clock,
   Edit2,
   Trash2,
   Layers,
+  Download,
 } from 'lucide-react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Button from '@/components/common/Button';
@@ -46,8 +47,9 @@ export default function AdminTestsPage() {
     testLevel: 'INTERMEDIATE',
   });
 
-  // Delete modal
+  // Delete & export state
   const [deleteTarget, setDeleteTarget] = useState<TestSummaryResponse | null>(null);
+  const [exportingTestId, setExportingTestId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const loadTests = useCallback(async () => {
@@ -74,17 +76,87 @@ export default function AdminTestsPage() {
     loadTests();
   }, [loadTests]);
 
-  const handleOpenCreate = () => {
-    setModalMode('create');
-    setEditingTestId(null);
-    setFormData({
-      title: '',
-      description: '',
-      skillType: 'READING',
-      accessLevel: 'FREE',
-      durationMinutes: 45,
-      testLevel: 'INTERMEDIATE',
-    });
+  const handleExportResults = async (t: TestSummaryResponse) => {
+    try {
+      setExportingTestId(t.id);
+      const res = await testResultApi.getTestResultsForAdmin(t.id, 0, 1000);
+      const rows = res.content || [];
+
+      if (rows.length === 0) {
+        alert(`Chưa có lượt làm bài nào cho đề "${t.title}".`);
+        return;
+      }
+
+      const escapeCsv = (value: unknown) => {
+        const str = value === null || value === undefined ? '' : String(value);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const headers = [
+        'STT',
+        'Result ID',
+        'Account ID',
+        'Tên học viên',
+        'Email học viên',
+        'Test ID',
+        'Tên đề thi',
+        'Điểm (/10)',
+        'Số câu đúng',
+        'Tổng số câu',
+        'Trạng thái',
+        'Thời gian bắt đầu',
+        'Thời gian hoàn thành',
+      ];
+
+      const csvLines = [
+        headers.map(escapeCsv).join(','),
+        ...rows.map((r, idx) =>
+          [
+            idx + 1,
+            r.resultId,
+            r.accountId || '',
+            r.accountName || '',
+            r.accountEmail || '',
+            r.testId,
+            r.title || t.title,
+            r.score !== null && r.score !== undefined ? r.score : '',
+            r.correctAnswers,
+            r.totalQuestions,
+            r.status,
+            r.startedAt || '',
+            r.completedAt || '',
+          ]
+            .map(escapeCsv)
+            .join(',')
+        ),
+      ];
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvLines.join('\r\n')], {
+        type: 'text/csv;charset=utf-8;',
+      });
+      const url = URL.createObjectURL(blob);
+      const slug = t.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40);
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ket-qua-${slug || 'test'}-${dateStr}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      console.error('Failed to export test results:', err);
+      const apiErr = err as { response?: { data?: { message?: string } }; message?: string };
+      alert(apiErr?.response?.data?.message || apiErr?.message || 'Không thể xuất kết quả làm bài.');
+    } finally {
+      setExportingTestId(null);
+    }
   };
 
   const handleOpenEdit = async (t: TestSummaryResponse) => {
@@ -169,9 +241,6 @@ export default function AdminTestsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={handleOpenCreate}>
-            <Plus className="w-4 h-4 mr-2" /> Tạo nhanh (Metadata)
-          </Button>
           <Button variant="primary" onClick={() => navigate('/admin/tests/create')}>
             <Layers className="w-4 h-4 mr-2" /> Tạo Đề thi All-in-One
           </Button>
@@ -253,6 +322,15 @@ export default function AdminTestsPage() {
                     </td>
                     <td className="py-4 px-6 text-right">
                       <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleExportResults(t)}
+                          disabled={exportingTestId === t.id}
+                          className="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-40 cursor-pointer"
+                          title="Xuất bản lưu kết quả làm bài (CSV)"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => navigate(`/admin/test-contents?testId=${t.id}`)}

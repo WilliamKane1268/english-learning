@@ -48,10 +48,24 @@ public class AiGenerationVideoServiceImpl implements AiGenerationVideoService{
     @Override
     @Transactional
     public TestResponse generate(AiGenerateTestRequest request) {
-        // 1. Lấy Video ID và Transcript từ YouTube
+        // 1. Lấy Video ID và Transcript từ YouTube (fallback sang transcript người dùng nhập nếu lỗi/rỗng)
         String id = youtubeTranscriptService.getYoutubeIdFromUrl(request.getYoutubeUrl());
-        String transcript = youtubeTranscriptService.getYoutubeTranscript(id);
-        if (transcript.isBlank()) throw new AiGenerationException("Transcript is empty");
+        String transcript = null;
+        RuntimeException fetchError = null;
+        try {
+            transcript = youtubeTranscriptService.getYoutubeTranscript(id);
+        } catch (RuntimeException ex) {
+            fetchError = ex;
+        }
+        if (transcript == null || transcript.isBlank()) {
+            if (request.getTranscript() != null && !request.getTranscript().isBlank()) {
+                transcript = request.getTranscript().trim();
+            } else if (fetchError != null) {
+                throw fetchError;
+            } else {
+                throw new AiGenerationException("Transcript is empty");
+            }
+        }
 
         // 2. Gọi AI sinh dữ liệu và validate
         AiGenTestDto genTestDto = aiTestGenerator.generate(transcript, request);

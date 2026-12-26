@@ -101,7 +101,6 @@ public class AiPromptBuilderImpl implements AiPromptBuilder {
 
         return """
                 Hãy đọc tài liệu PDF đính kèm và tạo một bài kiểm tra đọc hiểu trắc nghiệm IELTS (READING).
-
                 Yêu cầu bắt buộc:
                 1. Tất cả câu hỏi phải được tạo dựa trên nội dung trong tài liệu PDF.
                 2. Chỉ tạo DUY NHẤT 1 phần tử trong mảng "contents", chứa đúng %d câu hỏi (questions).

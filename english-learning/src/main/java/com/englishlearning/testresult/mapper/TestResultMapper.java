@@ -77,6 +77,11 @@ public class TestResultMapper {
         response.setTestId(testResult.getTest().getUuid());
         response.setTitle(testResult.getTest().getTitle());
         response.setTotalQuestions(testResult.getTotalQuestions());
+        if (testResult.getAccount() != null) {
+            response.setAccountId(testResult.getAccount().getUuid());
+            response.setAccountName(testResult.getAccount().getName());
+            response.setAccountEmail(testResult.getAccount().getEmail());
+        }
         return response;
     };
     public TestResultDetailResponse toTestResultDetailResponse(

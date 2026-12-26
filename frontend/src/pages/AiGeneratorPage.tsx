@@ -23,6 +23,7 @@ export default function AiGeneratorPage() {
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [youtubeTitle, setYoutubeTitle] = useState('');
   const [youtubeDesc, setYoutubeDesc] = useState('');
+  const [youtubeTranscript, setYoutubeTranscript] = useState('');
   const [youtubeLevel, setYoutubeLevel] = useState<TestLevel>('B2');
   const [youtubeQuestionCount, setYoutubeQuestionCount] = useState(5);
 
@@ -56,6 +57,7 @@ export default function AiGeneratorPage() {
         description: youtubeDesc.trim() || 'Bài kiểm tra tạo tự động từ video YouTube',
         testLevel: youtubeLevel,
         questionCount: youtubeQuestionCount,
+        transcript: youtubeTranscript.trim() || undefined,
       });
 
       alert('Tạo bài kiểm tra AI từ YouTube thành công!');
@@ -209,6 +211,22 @@ export default function AiGeneratorPage() {
               onChange={(e) => setYoutubeDesc(e.target.value)}
               className="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm font-medium focus:outline-hidden focus:border-purple-600 focus:bg-white transition-all"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Nội dung Transcript dự phòng (tùy chọn)
+            </label>
+            <textarea
+              rows={5}
+              placeholder="Dán nội dung transcript tiếng Anh tại đây nếu video không tự lấy được phụ đề..."
+              value={youtubeTranscript}
+              onChange={(e) => setYoutubeTranscript(e.target.value)}
+              className="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm font-medium focus:outline-hidden focus:border-purple-600 focus:bg-white transition-all"
+            />
+            <p className="text-[11px] text-slate-400">
+              Hệ thống sẽ ưu tiên tự truy xuất transcript từ YouTube; nếu thất bại và bạn có nhập nội dung ở đây thì sẽ dùng nội dung này để tạo đề.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
