@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [2026-12-28 - Cập nhật lần 8] - Thống nhất giao diện Speaking/Writing dùng ReadingExamLayout (Frontend)
+
+### 1. Đã sửa (Frontend)
+- **Speaking & Writing dùng chung giao diện làm bài Reading (`TestAttemptPage.tsx`):**
+  - Xóa `WritingExamLayout.tsx` và `SpeakingExamLayout.tsx` (không còn giao diện thu âm/viết riêng).
+  - Giữ nguyên đủ 4 kỹ năng (`LISTENING`, `READING`, `WRITING`, `SPEAKING`) trong `HomePage.tsx`, `TestsPage.tsx`, `AdminCreateTestPage.tsx` và `AdminTestsPage.tsx`; riêng `WRITING` và `SPEAKING` khi làm bài sẽ hiển thị bằng `ReadingExamLayout` (chọn/điền đáp án như Reading).
+- **Cập nhật mô tả thẻ Writing/Speaking (`HomePage.tsx`):** Chỉnh lại nội dung giới thiệu khớp với giao diện làm bài thống nhất.
+- **Giao diện đăng nhập (`LoginPage.tsx`):** Đã thêm xử lý hiển thị thẻ cảnh báo khi có query param `?error=account_banned`; giữ nguyên Backend theo yêu cầu không sửa phần lỗi tài khoản bị khóa.
+
 ## [2026-12-26 - Cập nhật lần 7] - Chỉnh sửa FILL_IN_THE_BLANK, Xuất kết quả làm bài CSV, Tùy chỉnh số ngày VIP & Transcript dự phòng AI YouTube (Frontend)
 
 ### 1. Đã hoàn thành (Frontend)

@@ -567,7 +567,7 @@ export default function AdminCreateTestPage() {
                       rows={5}
                       value={cnt.passageContent}
                       onChange={(e) => handleUpdateContent(cIdx, 'passageContent', e.target.value)}
-                      placeholder="Dán toàn bộ văn bản đọc hiểu (cho Reading) hoặc bản ghi lời thoại / hướng dẫn (cho Listening/Writing)..."
+                      placeholder="Dán toàn bộ văn bản đọc hiểu (cho Reading) hoặc bản ghi lời thoại / hướng dẫn (cho Listening/Writing/Speaking)..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-serif leading-relaxed"
                     />
                   </div>

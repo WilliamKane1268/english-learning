@@ -17,8 +17,6 @@ import ConfirmationModal from '@/components/common/ConfirmationModal';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import ReadingExamLayout from '@/components/test/exam/ReadingExamLayout';
 import ListeningExamLayout from '@/components/test/exam/ListeningExamLayout';
-import WritingExamLayout from '@/components/test/exam/WritingExamLayout';
-import SpeakingExamLayout from '@/components/test/exam/SpeakingExamLayout';
 
 export default function TestAttemptPage() {
   const { testId, resultId } = useParams<{ testId: string; resultId: string }>();
@@ -370,10 +368,6 @@ export default function TestAttemptPage() {
       {/* SKILL-SPECIFIC EXAM INTERFACE */}
       {skillType === 'LISTENING' ? (
         <ListeningExamLayout {...sharedProps} />
-      ) : skillType === 'WRITING' ? (
-        <WritingExamLayout {...sharedProps} />
-      ) : skillType === 'SPEAKING' ? (
-        <SpeakingExamLayout {...sharedProps} />
       ) : (
         <ReadingExamLayout
           {...sharedProps}

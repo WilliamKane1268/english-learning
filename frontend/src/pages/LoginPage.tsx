@@ -1,14 +1,34 @@
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { Sparkles, CheckCircle2, BookOpen, Trophy, Compass, ArrowRight } from 'lucide-react';
+import { Sparkles, CheckCircle2, BookOpen, Trophy, Compass, ArrowRight, ShieldBan, AlertCircle, X } from 'lucide-react';
 
 export default function LoginPage() {
   const { isAuthenticated, loginWithGoogle, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [authError, setAuthError] = useState<'banned' | 'failed' | null>(null);
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
+
+  useEffect(() => {
+    const errorParam = (searchParams.get('error') || '').toLowerCase();
+    if (!errorParam) return;
+    if (errorParam.includes('banned') || errorParam.includes('locked')) {
+      setAuthError('banned');
+    } else {
+      setAuthError('failed');
+    }
+  }, [searchParams]);
+
+  const clearAuthError = () => {
+    setAuthError(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete('error');
+    next.delete('message');
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -94,6 +114,54 @@ export default function LoginPage() {
                 Đăng nhập nhanh chóng và bảo mật chỉ bằng 1 cú nhấp chuột với tài khoản Google.
               </p>
             </div>
+
+            {authError === 'banned' && (
+              <div className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-left relative">
+                <button
+                  type="button"
+                  onClick={clearAuthError}
+                  aria-label="Đóng thông báo"
+                  className="absolute top-3 right-3 p-1 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/20 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="flex items-start gap-3 pr-6">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                    <ShieldBan className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-rose-200">Tài khoản đã bị khóa</h3>
+                    <p className="mt-1 text-xs text-rose-100/80 leading-relaxed">
+                      Tài khoản Google này hiện đang bị tạm khóa bởi quản trị viên nên không thể đăng nhập vào hệ thống. Vui lòng liên hệ bộ phận hỗ trợ hoặc đăng nhập bằng tài khoản khác.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {authError === 'failed' && (
+              <div className="mt-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-left relative">
+                <button
+                  type="button"
+                  onClick={clearAuthError}
+                  aria-label="Đóng thông báo"
+                  className="absolute top-3 right-3 p-1 rounded-lg text-amber-300 hover:text-white hover:bg-amber-500/20 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="flex items-start gap-3 pr-6">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-amber-200">Đăng nhập không thành công</h3>
+                    <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
+                      Không thể xác thực với Google hoặc phiên đăng nhập đã bị hủy. Vui lòng thử lại sau ít phút.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-8 space-y-4">
               <button

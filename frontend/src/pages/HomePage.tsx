@@ -145,7 +145,7 @@ export default function HomePage() {
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-2">Writing</h3>
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
-              Luyện viết bài luận, phân tích biểu đồ và tóm tắt đoạn văn với bộ đếm từ trực tiếp.
+              Luyện tập dạng đề Writing với giao diện làm bài thống nhất, điền đáp án và đối chiếu sau khi nộp.
             </p>
             <Link
               to="/tests?skill=WRITING"
@@ -162,7 +162,7 @@ export default function HomePage() {
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-2">Speaking</h3>
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
-              Luyện phản xạ giao tiếp theo chủ đề Part 1 - 2 - 3 với các câu hỏi mở chuyên sâu.
+              Luyện tập các câu hỏi Speaking theo từng Part, nhập câu trả lời trực tiếp và đối chiếu đáp án mẫu.
             </p>
             <Link
               to="/tests?skill=SPEAKING"
